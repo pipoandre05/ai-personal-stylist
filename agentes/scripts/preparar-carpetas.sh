@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# preparar-carpetas.sh [--ensayo] [--sin-npm] — arma las carpetas del equipo de bots.
+# preparar-carpetas.sh [--ensayo] [--sin-npm] [--linea <n>] — arma las carpetas del equipo de bots.
 #
 # Crea (o pone al día) dos carpetas hermanas del checkout de Felipe:
 #   ai-personal-stylist-torre    CLON aparte del repo, siempre en main (Productor y DevOps).
 #                                Es un clon y no un worktree del checkout de Felipe porque git no
 #                                permite dos checkouts de main en el mismo repo (lección de Prendie).
-#   ai-personal-stylist-linea-1  worktree de ese clon con HEAD suelto en origin/main
+#   ai-personal-stylist-linea-<n> (n = 1 por defecto, --linea <n>; la 2 es la app nativa) worktree de ese clon con HEAD suelto en origin/main
 #                                (Diseño, Constructor, Revisor y QA trabajan aquí, en la rama de la historia).
 # Y en las dos: marcador .equipo-mausbot (el freno aplica la frontera), core.hooksPath=.githooks
 # (config LOCAL del clon, nunca global), .torre/ excluido de git, y las skills copiadas a
@@ -16,13 +16,22 @@
 # Requisito: que origin/main ya traiga agentes/ y el freno (.claude/hooks/freno.sh); si no, se detiene.
 # NO lo corre esta sesión: lo corre la sesión integradora o Felipe (plan §11, paso 4).
 set -uo pipefail
-ENSAYO=0; NPM=1
-for a in "$@"; do case "$a" in --ensayo) ENSAYO=1 ;; --sin-npm) NPM=0 ;; *) echo "opción desconocida: $a" >&2; exit 2 ;; esac; done
+ENSAYO=0; NPM=1; N=1
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --ensayo) ENSAYO=1 ;;
+    --sin-npm) NPM=0 ;;
+    --linea) shift; [ $# -gt 0 ] || { echo "--linea pide un número (1 o 2)" >&2; exit 2; }; N="$1" ;;
+    *) echo "opción desconocida: $1" >&2; exit 2 ;;
+  esac
+  shift
+done
+case "$N" in 1|2) ;; *) echo "--linea pide 1 (web) o 2 (móvil), no '$N'" >&2; exit 2 ;; esac
 
 BASE="${EQUIPO_BASE:-/Users/pipoandre/Documents/claude.nosync}"
 CHECKOUT="$BASE/ai-personal-stylist"
 TORRE="$BASE/ai-personal-stylist-torre"
-LINEA="$BASE/ai-personal-stylist-linea-1"
+LINEA="$BASE/ai-personal-stylist-linea-$N"
 PRENDIE_SKILLS="$BASE/prendie-torre/.claude/skills"
 SKILLS_EXTERNAS_REL="agentes/skills-externas"   # copias fijadas y adaptadas de Expo y Callstack (se leen de la Torre)
 URL=$(git -C "$CHECKOUT" remote get-url origin 2>/dev/null) || { echo "NO HECHO: no leo el origin de $CHECKOUT" >&2; exit 3; }
@@ -68,7 +77,7 @@ fi
 hacer git -C "$TORRE" config core.hooksPath .githooks
 hacer mkdir -p "$TORRE/.torre"
 
-paso "2. Línea 1 ($LINEA)"
+paso "2. Línea $N ($LINEA)"
 if [ -e "$LINEA/.git" ]; then
   rama=$(git -C "$LINEA" symbolic-ref --quiet --short HEAD 2>/dev/null)
   if [ -n "$rama" ]; then echo "existe y tiene la rama $rama: no la toco"
@@ -85,7 +94,7 @@ for patron in ".equipo-mausbot" ".torre/"; do
 done
 hacer touch "$TORRE/.equipo-mausbot" "$LINEA/.equipo-mausbot"
 
-paso "4. Skills en .claude/skills/ de las dos carpetas"
+paso "4. Skills en .claude/skills/ de la Torre y de la línea $N"
 copiar_skill() { # copiar_skill <origen> <carpeta> [<nombre destino>]  (destino por defecto: la carpeta)
   local o="$1/$2" dest="${3:-$2}" d
   [ -d "$o" ] || { aviso "no encuentro la skill $2 en $1"; return; }
@@ -113,7 +122,7 @@ ruta_skill_externa() {
   else aviso "hay $n carpetas para la skill externa $skill en $TORRE/$SKILLS_EXTERNAS_REL: debe haber exactamente una"; fi
 }
 for s in $SKILLS_MOVIL; do
-  [ "$ENSAYO" -eq 1 ] && echo "ENSAYO: skill móvil $s → .claude/skills/$s (Torre y línea 1)"
+  [ "$ENSAYO" -eq 1 ] && echo "ENSAYO: skill móvil $s → .claude/skills/$s (Torre y línea $N)"
   ruta_skill_externa "$s"
   [ -n "$RUTA_EXT" ] && copiar_skill "$(dirname "$RUTA_EXT")" "$(basename "$RUTA_EXT")" "$s"
 done
@@ -150,6 +159,6 @@ paso "6. Dependencias de la línea"
 if [ "$NPM" -eq 1 ]; then hacer sh -c "cd '$LINEA' && npm ci --no-audit --no-fund >/dev/null"; else echo "omitido (--sin-npm)"; fi
 
 paso "Resumen"
-echo "Torre: $TORRE · Línea 1: $LINEA · avisos: $AVISOS"
+echo "Torre: $TORRE · Línea $N: $LINEA · avisos: $AVISOS"
 [ "$ENSAYO" -eq 1 ] && echo "ENSAYO: no se tocó nada."
 echo "→ SIGUIENTE: importar el equipo en OpenMausBot y configurar cada bot (plan §11, pasos 5–9)."

@@ -2,7 +2,7 @@
 """exportar-equipo.py — arma los SOUL y el archivo de equipo de OpenMausBot desde agentes/bots/.
 
 Uso:
-  python3 -I agentes/scripts/exportar-equipo.py             sincroniza el bloque común en los 6 SOUL y escribe el JSON
+  python3 -I agentes/scripts/exportar-equipo.py             sincroniza el bloque común en los 7 SOUL y escribe el JSON
   python3 -I agentes/scripts/exportar-equipo.py --verificar solo comprueba (no escribe); código 1 si algo no calza
 
 Fuente única del bloque común: agentes/bots/_comun.md. Cada SOUL.md = parte propia del rol + bloque común.
@@ -24,9 +24,9 @@ MAX_SOUL = 24_000
 
 EQUIPO = {
     "name": "Estilo — Equipo de interfaz",
-    "description": ("Seis bots que construyen la interfaz conversacional de ai-personal-stylist (Estilo) contra el asesor "
-                    "simulado: Productor, Diseño, Constructor, Revisor, QA y DevOps. Una línea, merge por condiciones "
-                    "objetivas, freno y frontera de archivos. Plan: docs/superpowers/plans/2026-11-14-equipo-mausbot.md."),
+    "description": ("Siete bots que construyen la interfaz conversacional de ai-personal-stylist (Estilo), web y app nativa, "
+                    "dos líneas, contra el asesor simulado: Productor, Diseño, Constructor, Constructor Móvil, Revisor, QA "
+                    "y DevOps. Merge por condiciones objetivas, freno y frontera de archivos por perfil. Plan: docs/superpowers/plans/2026-11-14-equipo-mausbot.md."),
 }
 MIEMBROS = [
     ("productor", "Productor Estilo", "Director de ejecución (Chief of Staff)", "purple",
@@ -37,6 +37,9 @@ MIEMBROS = [
      "construido contra la maqueta."),
     ("constructor", "Constructor Estilo", "Interfaz, línea 1", "blue",
      "Construye la interfaz dentro de la frontera y conversa con Revisor, QA y Diseño hasta que Revisor y QA aprueban."),
+    ("constructor-movil", "Constructor Móvil Estilo", "App nativa, línea 2", "cyan",
+     "Construye la app nativa (Expo, `mobile/`) dentro de la frontera móvil y conversa con Revisor, QA y Diseño hasta "
+     "que Revisor y QA aprueban. Firma sus turnos como ConstructorMovil."),
     ("revisor", "Revisor Estilo", "Revisión de código", "teal",
      "Revisa la rama completa (frontera, seguridad, reglas del repo, tokens, tests) y firma un veredicto sobre un sha."),
     ("qa", "QA Estilo", "Humo y pruebas", "orange",
@@ -46,6 +49,9 @@ MIEMBROS = [
      "Crea las ramas, las mantiene al día con main por merge, abre el PR, mergea con squash cuando se cumplen las "
      "condiciones objetivas y revierte si la CI de main se pone roja."),
 ]
+
+# Skills que son solo de la sesión integradora: nunca se asignan a un bot.
+SKILLS_SOLO_INTEGRADORA = ("expo-web-to-native", "expo-dev-client", "expo-upgrade")
 
 def leer(p):
     with open(p, encoding="utf-8") as f:
@@ -77,6 +83,22 @@ def main():
         if color not in COLORES: problemas.append("%s: color '%s' no soportado" % (key, color))
         miembros.append({"key": key, "name": name, "title": title, "description": desc, "soul": soul,
                          "appearance": {"color": color}})
+    cfg_ruta = os.environ.get("EQUIPO_CONFIG") or os.path.join(AGENTES, "configuracion-bots.json")
+    try:
+        cfg = json.loads(leer(cfg_ruta))
+    except (OSError, ValueError) as e:
+        cfg = None
+        problemas.append("no puedo leer la configuración %s: %s" % (cfg_ruta, e))
+    if cfg is not None:
+        for bot, lista in (cfg.get("skills") or {}).items():
+            if bot.startswith("_") or not isinstance(lista, list): continue
+            for sk in lista:
+                nombre = str(sk).split(" ")[0]
+                if nombre in SKILLS_SOLO_INTEGRADORA:
+                    problemas.append("%s: la skill %s es solo de la sesión integradora y no puede asignarse a un bot" % (bot, nombre))
+        configurados = set((cfg.get("bots") or {}).keys())
+        if configurados != {m["key"] for m in miembros}:
+            problemas.append("configuracion-bots.json: los bots no coinciden con los miembros (%s)" % ", ".join(sorted(configurados ^ {m["key"] for m in miembros})))
     if len({m["key"] for m in miembros}) != len(miembros): problemas.append("keys repetidas")
     if len({m["name"].lower() for m in miembros}) != len(miembros): problemas.append("nombres repetidos")
     if len(EQUIPO["name"]) > 100 or len(EQUIPO["description"]) > 2000: problemas.append("nombre o descripción del equipo muy largos")

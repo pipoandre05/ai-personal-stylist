@@ -5,6 +5,8 @@ description: Protocolo de trabajo del equipo de bots de ai-personal-stylist (Est
 
 # Estilo — protocolo del equipo
 
+Dos líneas: **línea 1 = web** (ids `ui-<n>`, ramas `equipo/ui-*`, Constructor) y **línea 2 = app nativa** (ids `mob-e<n>-h<nn>`, ramas `equipo/mob-*`, Constructor Móvil). El perfil de la frontera sale del nombre de la rama. Revisor, QA y Diseño atienden las dos: reciben la carpeta en cada encargo.
+
 Una historia = una rama `equipo/<id>-<slug>` = un hilo `docs/superpowers/hilos/<id>.md` = un hilo nuevo de
 conversación en cada bot. El transporte entre bots es `coordinate_bots`; el hilo es la memoria compartida y la
 evidencia que DevOps lee antes de mergear. **Lo que no está en el hilo no pasó.**
@@ -12,10 +14,10 @@ evidencia que DevOps lee antes de mergear. **Lo que no está en el hilo no pasó
 ## 1. Encargo (`coordinate_bots`, máx. 4.000 caracteres)
 
 ```
-HISTORIA: <id> — <título>  ·  RAMA: equipo/<id>-<slug>  ·  CARPETA: /Users/pipoandre/Documents/claude.nosync/ai-personal-stylist-linea-1
+HISTORIA: <id> — <título>  ·  RAMA: equipo/<id>-<slug>  ·  CARPETA: <la de la línea de la historia: …/ai-personal-stylist-linea-1 (ui-*) o …/ai-personal-stylist-linea-2 (mob-*)>
 QUÉ: <una frase con el resultado esperado>
 LEE: docs/superpowers/hilos/<id>.md · <maqueta> · <spec/criterios> (rutas exactas)
-NO TOQUES: lo que está fuera de la frontera (agentes/scripts/verificar-frontera.sh --ruta <ruta> si dudas)
+NO TOQUES: lo que está fuera de la frontera (agentes/scripts/verificar-frontera.sh [--perfil movil] --ruta <ruta> si dudas)
 TERMINADO CUANDO: <criterio binario y verificable>
 DEVUELVE: turno en el hilo (hilo.sh) + resumen de 5 líneas en tu respuesta
 ```
@@ -39,7 +41,7 @@ EOF
 bash agentes/scripts/hilo.sh estado <id>
 ```
 
-- Roles: Productor · Diseño · Constructor · Revisor · QA · DevOps. Tipos: encargo · hallazgos · respuesta · decision · nota · escalamiento.
+- Roles: Productor · Diseño · Constructor · ConstructorMovil · Revisor · QA · DevOps (`ConstructorMovil` solo escribe turnos, nunca veredictos). Tipos: encargo · hallazgos · respuesta · decision · nota · escalamiento.
 - Append-only: nunca editas un turno anterior ni el encabezado (salvo el Productor, que declara dependencias al abrir).
 - **Vueltas QA ↔ Constructor: tope 4.** Cada `hallazgos` de QA abre una vuelta; el Constructor responde con `respuesta`
   (qué cambió, commit, cómo verificarlo). A la quinta, `hilo.sh` se niega: ambos llevan su evidencia al Productor, que decide.
@@ -57,6 +59,8 @@ bash agentes/scripts/hilo.sh estado <id>
 
 ## 4. Humo de QA (receta)
 
+**4a (web, ramas `equipo/ui-*`)**
+
 1. En la carpeta de la línea, en la rama de la historia: `cd web && npm run build && PORT=3210 npm start` (en segundo plano; `AI_MODE=mock`, sin clave de Anthropic: el asesor es simulado y determinista).
 2. Navegador de la app contra `http://localhost:3210`, viewport 390 × 844 (y 375 × 812), tema claro y oscuro si la historia lo toca.
 3. Cuenta de prueba: la que Felipe dejó para QA (plan §11). Nunca una cuenta real ni datos personales; nunca producción.
@@ -65,11 +69,21 @@ bash agentes/scripts/hilo.sh estado <id>
 6. Voz: tutea, sin emoji, "prenda/look/clóset/asesor/persona" (CLAUDE.md § Vocabulario).
 7. Al terminar: detén el servidor. Escribe en el veredicto una sección `## Humo` (una línea por cosa probada → resultado), que DevOps copia al PR.
 
+**4b (móvil, ramas `equipo/mob-*`)**
+
+1. Backend simulado: web de la línea 1 (o la carpeta que indique el encargo) con `cd web && npm run build && PORT=3210 npm start` (en segundo plano, `AI_MODE=mock`); el simulador llega a `localhost:3210`. La app usa `EXPO_PUBLIC_API_URL=http://localhost:3210`.
+2. Simulador iPhone (390 × 844 pt). **Los bots no compilan iOS** (las carpetas viven en `~/Documents`, iCloud): el development build lo compila la sesión integradora en `~/Developer/ai-personal-stylist` y entrega la ruta del `.app`. Instálalo: `xcrun simctl install booted <ruta del .app>`. Sin build entregado: `Bloqueado por dependencia`, no intentes compilar (`eas`, `expo run` y `expo prebuild` están frenados).
+3. Metro desde la línea 2 de la historia: `npx expo start` (en segundo plano) y abre el build en el simulador.
+4. Tocar y escribir con Maestro: `maestro test <flujo.yaml>`. Capturas: `xcrun simctl io booted screenshot <archivo>`.
+5. Recorre cada criterio y cada estado de la maqueta (vacío, cargando/streaming, error, éxito, sin red) y los casos nativos: teclado que tapa un botón, app en segundo plano y de vuelta, permisos negados, sin red, matar y reabrir.
+6. Accesibilidad mínima: `accessibilityLabel`/`Role`, toque ≥ 44 pt, Dynamic Type grande, contraste AA, modo oscuro si la historia lo toca. Voz como en 4a.
+7. Al terminar: detén Metro y el servidor. En el veredicto, `## Humo` declara la **plataforma y el SO** (por ejemplo `iOS 26 · simulador iPhone 17`) y una línea por cosa probada → resultado.
+
 ## 5. Maqueta (Diseño)
 
 `docs/superpowers/mockups/<fecha>-<id>.html`, estática, solo tokens de `DESIGN.MD`, con todos los estados y la
 conversación como eje (DP-17: el producto es una conversación con el asesor; tarjetas dentro del hilo, no formularios).
-Antes de entregarla: un subagente **Opus** la valida contra DESIGN.MD, UX_UI_SPEC y la voz; corriges lo que encuentre.
+En móvil la maqueta incluye los estados nativos (área segura, teclado, Dynamic Type, gesto atrás, permisos negados). Antes de entregarla: un subagente **Opus** la valida contra DESIGN.MD, UX_UI_SPEC y la voz; corriges lo que encuentre.
 Si tienes dudas de factibilidad, `consult` al Constructor antes de cerrar.
 
 ## 6. Escalamiento a Felipe (solo el Productor, solo dudas funcionales)
