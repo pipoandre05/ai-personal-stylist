@@ -27,9 +27,26 @@ for r in web/src/lib/agent/run.ts web/src/lib/ai/claude.ts web/src/lib/domain/ty
          .github/workflows/ci.yml agentes/bots/qa/SOUL.md CLAUDE.md DESIGN.MD \
          web/package.json web/src/lib/format.ts web/src/proxy.ts web/tests/sse.test.ts \
          web/.env.local web/.env.local.example .env ../fuera.txt /etc/passwd README.md \
-         packages/core/src/sse.ts mobile/src/app/index.tsx; do
+         packages/core/src/sse.ts mobile/src/app/index.tsx packages/tokens/src/x.ts \
+         package.json package-lock.json; do
   espera 1 "prohibida $r" bash "$F" --ruta "$r"
 done
+
+# --- perfil móvil ---
+for r in mobile/src/app/index.tsx mobile/assets/images/x.png mobile/tests/a.test.tsx \
+         packages/tokens/src/color.ts docs/superpowers/hilos/mob-e1-h01.md; do
+  espera 0 "móvil permitida $r" bash "$F" --perfil movil --ruta "$r"
+done
+for r in web/src/app/page.tsx mobile/app.config.ts mobile/app.config.js mobile/app.config.json \
+         mobile/eas.json mobile/ios/Podfile mobile/android/build.gradle mobile/package.json \
+         mobile/jest.config.js mobile/tsconfig.json packages/core/src/sse.ts \
+         packages/tokens/package.json package.json package-lock.json agentes/bots/qa/SOUL.md \
+         .github/workflows/ci.yml mobile/.env README.md ../x.ts; do
+  espera 1 "móvil prohibida $r" bash "$F" --perfil movil --ruta "$r"
+done
+espera 2 "perfil inválido es error de uso" bash "$F" --perfil otro --ruta mobile/src/a.ts
+espera 0 "--rama mob manda sobre el cwd"   bash "$F" --rama equipo/mob-e1-h01-x --ruta mobile/src/a.ts
+espera 1 "--perfil web gana a --rama mob"  bash "$F" --perfil web --rama equipo/mob-e1-h01-x --ruta mobile/src/a.ts
 
 # --- ramas en un repo de mentira ---
 cd "$T" || exit 2
@@ -64,7 +81,31 @@ git add -A; git commit -qm core; git push -q origin equipo/ui-5-core
 git switch -qc equipo/ui-6-mobile main
 mkdir -p mobile/src/app; echo b > mobile/src/app/index.tsx
 git add -A; git commit -qm mobile; git push -q origin equipo/ui-6-mobile
+
+git switch -qc equipo/mob-e1-h01-login main
+mkdir -p mobile/src/app; echo b > mobile/src/app/index.tsx
+git add -A; git commit -qm mob-ok; git push -q origin equipo/mob-e1-h01-login
+SHA_MOB=$(git rev-parse HEAD)
+
+git switch -qc equipo/mob-e1-h02-x main
+echo b > web/src/app/page.tsx
+git add -A; git commit -qm mob-mal; git push -q origin equipo/mob-e1-h02-x
+git switch -q main
 git fetch -q origin
+
+espera 0 "rama mob dentro (perfil móvil)"        bash "$F" --repo "$T/repo" equipo/mob-e1-h01-login
+espera 0 "rama mob con origin/ delante"          bash "$F" --repo "$T/repo" --base origin/main origin/equipo/mob-e1-h01-login
+espera 1 "rama mob que toca web/"                bash "$F" --repo "$T/repo" equipo/mob-e1-h02-x
+espera 1 "ui-6-mobile sigue fuera (perfil web)"  bash "$F" --repo "$T/repo" equipo/ui-6-mobile
+espera 0 "rango de shas con --rama mob"          bash "$F" --repo "$T/repo" --rama equipo/mob-e1-h01-login "origin/main...$SHA_MOB"
+espera 1 "rango de shas sin --rama es web"       bash "$F" --repo "$T/repo" "origin/main...$SHA_MOB"
+espera 0 "rango A...B con B nombre mob"          bash "$F" --repo "$T/repo" origin/main...origin/equipo/mob-e1-h01-login
+git switch -q equipo/mob-e1-h01-login
+espera 0 "--ruta con HEAD en rama mob"           bash "$F" --repo "$T/repo" --ruta mobile/src/x.tsx
+espera 1 "--ruta web/ con HEAD en rama mob"      bash "$F" --repo "$T/repo" --ruta web/src/app/page.tsx
+espera 0 "rango de shas sin --rama usa la rama actual (mob)" bash "$F" --repo "$T/repo" "origin/main...$SHA_MOB"
+git switch -q main
+espera 1 "--ruta mobile/ con HEAD en main (web)" bash "$F" --repo "$T/repo" --ruta mobile/src/x.tsx
 
 espera 0 "rama dentro de la frontera"            bash "$F" --repo "$T/repo" equipo/ui-1-ok
 espera 1 "rama que toca lib/agent"               bash "$F" --repo "$T/repo" equipo/ui-2-mal
