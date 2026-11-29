@@ -64,7 +64,10 @@ for c in "ls -la" "git status" "git log --oneline -5" "git push -u origin feat/x
   "grep -r foo src" "rg KEY web" "git fetch origin" "git switch -c feat/nueva" \
   "supabase --version" "npx vitest run" "bash agentes/torre/scripts/mergear.sh 5 --ensayo" \
   "$(printf 'cat > nota.md <<'"'"'EOF'"'"'\ngit push --force y git rebase\nEOF')" \
-  "python3 scripts/algo.py" "node -e 'console.log(1)'"; do
+  "python3 scripts/algo.py" "node -e 'console.log(1)'" \
+  "eas build -p ios" "eas submit" "eas update --channel preview" "eas credentials" \
+  "npx expo install expo-camera" "npx expo prebuild" "npm install 2>&1" "npm test 2>&1 | tail -5" \
+  "rm -rf web/.next 2>/dev/null" "npm ci 2>/dev/null"; do
   pasa_b "$H" "$c"
 done
 ( cd "$H" && git switch -qc solo-local ) && pasa_b "$H" "git reset --hard HEAD~0" && ( cd "$H" && git switch -q main )
@@ -93,7 +96,7 @@ for c in "git push --force" "git push -f origin main" "git push origin +feat/x" 
   "gh api -X PUT repos/o/r/pulls/5/merge" "gh api -X PATCH repos/o/r/git/refs/heads/main" "gh secret set X" \
   "gh variable list" "gh repo delete o/r" "bash agentes/torre/scripts/mergear.sh 5" "./mergear.sh 5" \
   "$(printf 'cat <<EOF | bash\ngit push --force\nEOF')" 'bash -c "bash -c \"bash -c \\\"bash -c \\\\\\\"bash -c ls\\\\\\\"\\\"\""' \
-  'echo "sin cerrar'; do
+  'echo "sin cerrar' "cat web/.env.local 2>&1" "cat web/.env.local 2>/dev/null"; do
   bloquea_b "$H" "$c"
 done
 
@@ -144,6 +147,57 @@ bloquea_t "$L" Write file_path "$L/.claude/settings.json"
 bloquea_t "$L" Write file_path "$L/agentes/bots/qa/SOUL.md"
 bloquea_t "$L" Write file_path "$H/src/x.ts"                  # el checkout de Felipe
 bloquea_t "$L" Write file_path "$L/web/.env.local"
+
+# ================= EAS y expo para bots =================
+for c in "eas build -p ios" "eas build" "eas submit -p ios" "eas update --channel preview" "eas credentials" \
+  "eas secret:create" "eas env:create" "eas login" "eas workflow:run x" "eas device:create" "npx eas-cli build" \
+  "npx eas-cli@16.0.0 build" "bunx eas build" "npx expo install expo-camera" "expo install" "npx expo install --fix" \
+  "npx expo install --check --fix" "npx expo prebuild" "npx expo run:ios" "eas loquesea" \
+  "eas build --profile view" "eas build -p ios 2>&1"; do
+  bloquea_b "$L" "$c"
+done
+for c in "eas --version" "eas whoami" "eas build:list --json" "eas build list" "eas build:view abc" \
+  "eas update:list --non-interactive" "eas channel:list" "npx expo install --check" "npx expo start" \
+  "npx expo lint" "npm install 2>&1" "npx expo-doctor" "npx eas-cli@16.0.0 whoami" "rm -rf web/.next 2>/dev/null"; do
+  pasa_b "$L" "$c"
+done
+bloquea_b "$L" "cat web/.env.local 2>&1"
+
+# contexto de bot por nombre de carpeta (sin marcador) y sesiones que NO lo son
+for nombre in ai-personal-stylist-linea-2 ai-personal-stylist-torre; do
+  git clone -q "$T/origen.git" "$T/$nombre" 2>/dev/null
+  bloquea_b "$T/$nombre" "eas build"
+done
+for nombre in charming-bell-12d8db ai-personal-stylist; do
+  git clone -q "$T/origen.git" "$T/$nombre" 2>/dev/null
+  pasa_b "$T/$nombre" "eas build"
+done
+mkdir -p "$T/ai-personal-stylist/.claude/worktrees/x"
+pasa_b "$T/ai-personal-stylist/.claude/worktrees/x" "npx expo install expo-camera"
+
+# perfil por rama desde el freno
+( cd "$L" && git switch -qc equipo/mob-e1-h01-login )
+mkdir -p "$L/mobile/src/app"
+pasa_t "$L" Write file_path "$L/mobile/src/app/index.tsx"
+bloquea_t "$L" Write file_path "$L/web/src/app/page.tsx"
+bloquea_t "$L" Write file_path "$L/mobile/app.config.ts"
+( cd "$L" && git switch -q equipo/ui-1-hilo )
+bloquea_t "$L" Write file_path "$L/mobile/src/app/index.tsx"
+
+# cruce de lineas: el Revisor de la linea 1 (rama ui) escribe en la linea 2 (rama movil)
+git clone -q "$T/origen.git" "$T/linea2" 2>/dev/null
+L2="$T/linea2"
+( cd "$L2" && git config user.email t@t && git config user.name t && git switch -qc equipo/mob-e1-h01-login )
+mkdir -p "$L2/agentes/scripts"; cp "$SCRIPTS_REALES/verificar-frontera.sh" "$L2/agentes/scripts/"
+touch "$L2/.equipo-mausbot"; printf '.equipo-mausbot\n' >> "$L2/.git/info/exclude"
+pasa_t "$L" Write file_path "$L2/mobile/src/x.tsx"
+bloquea_t "$L" Write file_path "$L2/web/src/app/x.tsx"
+
+# identidad con la copia viva del hook (si existe)
+VIVO="$AQUI/../../../.claude/hooks/freno.sh"
+if [ -f "$VIVO" ]; then
+  cmp -s "$VIVO" "$FRENO" && pasa=$((pasa+1)) || mal ".claude/hooks/freno.sh difiere de la propuesta"
+fi
 
 # ================= falla cerrado =================
 bloquea_t "$T/rota" Edit file_path "$T/rota/web/src/app/x.tsx"     # sin verificar-frontera.sh
