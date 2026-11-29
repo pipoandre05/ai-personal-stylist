@@ -45,6 +45,9 @@
 #     (build, submit, update, credentials, secret, env, login, workflow, device…) se
 #     bloquea, también vía npx/bunx/pnpm dlx/npm exec y con @versión (eas-cli@16.0.0).
 #     expo install (salvo --check sin --fix), expo prebuild y expo run:ios|android
+#   - solo bots, @expo/agent-cli (también vía npx/bunx/bun x/pnpm dlx/npm exec): pasan
+#     status, start, dev:stop, dev (sin --dev-client ni --eas), --version, --help;
+#     todo lo demás (prebuild, run, install, upgrade, desconocidos) se bloquea
 #   - un descriptor pegado a una redirección (2>&1, 2>/dev/null) no cuenta como argumento
 #
 # Límites conocidos (frena errores y automatismos, no a quien lo esquiva a
@@ -441,6 +444,21 @@ def regla_eas(args):
         if k + 1 < len(args) and args[k + 1] in ("list", "view"): return
     bloquear("'eas %s' publica, firma o cambia cuentas (builds, envíos, credenciales, secretos): un bot no lo corre." % sub, ALT)
 
+def regla_agent_cli(args):
+    ALT = "lo corre Felipe o la sesión integradora (docs/movil/02 §5)."
+    pos = [a for a in args if not a.startswith("-")]
+    if not pos:
+        if any(a in ("--version", "--help", "-h") for a in args): return
+        bloquear("'@expo/agent-cli' sin subcomando conocido: no lo dejo pasar.", ALT)
+    sub = pos[0]
+    if sub in ("status", "start", "dev:stop"): return
+    if sub == "dev":
+        if any(a in ("--dev-client", "--eas") or a.startswith("--dev-client=") or a.startswith("--eas=") for a in args):
+            bloquear("'agent-cli dev' con --dev-client o --eas compila o usa EAS: un bot no lo corre.", ALT)
+        return
+    if sub == "install" and "--check" in args and not any(a == "--fix" or a.startswith("--fix=") for a in args): return
+    bloquear("'@expo/agent-cli %s' no está permitido a un bot (solo status, start, dev, dev:stop)." % sub, ALT)
+
 def regla_expo(args):
     pos = [a for a in args if not a.startswith("-")]
     sub = pos[0] if pos else ""
@@ -630,6 +648,7 @@ def revisar_segmento(seg, cwd, prof):
     elif cmd == "supabase": regla_supabase(resto)
     elif cmd in ("eas", "eas-cli") and EQUIPO: regla_eas(resto)
     elif cmd == "expo" and EQUIPO: regla_expo(resto)
+    elif cmd == "@expo/agent-cli" and EQUIPO: regla_agent_cli(resto)
     elif cmd in ("psql", "pg_dump", "pg_restore", "pg_dumpall"):
         bloquear("'%s' toca una base Postgres directamente: prohibido desde una sesión." % cmd)
     elif cmd in ("npm", "pnpm", "yarn", "bun"): regla_paquetes(cmd, resto, cwd)

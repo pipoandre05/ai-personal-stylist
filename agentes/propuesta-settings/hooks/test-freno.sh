@@ -156,7 +156,9 @@ for c in "eas build -p ios" "eas build" "eas submit -p ios" "eas update --channe
   "npx expo install --check --fix" "npx expo prebuild" "npx expo run:ios" "eas loquesea" \
   "eas build --profile view" "eas build -p ios 2>&1" "npx expo run ios" "npx expo run android" "bun x eas build" \
   "npx @expo/cli install expo-camera" "npx @expo/cli@0.20.0 prebuild" "npx expo-cli install x" \
-  "npx expo install --check --fix=true"; do
+  "npx expo install --check --fix=true" "npx @expo/agent-cli@1.0.36 dev --ios --dev-client" \
+  "npx @expo/agent-cli dev --ios --eas" "npx @expo/agent-cli@1.0.36 prebuild" "npx @expo/agent-cli upgrade" \
+  "npx @expo/agent-cli loquesea" "bunx @expo/agent-cli run:ios"; do
   bloquea_b "$L" "$c"
 done
 for c in "eas --version" "eas whoami" "eas build:list --json" "eas build list" "eas build:view abc" \
@@ -166,6 +168,9 @@ for c in "eas --version" "eas whoami" "eas build:list --json" "eas build list" "
 done
 bloquea_b "$L" "cat web/.env.local 2>&1"
 pasa_b "$L" "npx expo-doctor"
+pasa_b "$L" "npx @expo/agent-cli@1.0.36 status"
+pasa_b "$L" "npx @expo/agent-cli start"
+pasa_b "$H" "npx @expo/agent-cli@1.0.36 dev --ios --dev-client"
 
 # contexto de bot por nombre de carpeta (sin marcador) y sesiones que NO lo son
 for nombre in ai-personal-stylist-linea-2 ai-personal-stylist-torre; do
