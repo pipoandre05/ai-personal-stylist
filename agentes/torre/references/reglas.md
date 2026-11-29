@@ -1,7 +1,7 @@
 # Reglas de la Torre — ai-personal-stylist
 
 Adaptadas de `prendie-torre/.claude/skills/torre/references/reglas.md` y de las retros de Lo Nuestro
-(`proyectos/lo-nuestro-torre-f2-aprendizajes.md`). Lo que no aplica aquí (líneas paralelas, migraciones,
+(`proyectos/lo-nuestro-torre-f2-aprendizajes.md`). Lo que no aplica aquí (migraciones,
 ClickUp, `torre:aprobado`) se sacó a propósito.
 
 ## 1. Estado de una historia
@@ -18,10 +18,14 @@ ClickUp, `torre:aprobado`) se sacó a propósito.
 | `MERGEABLE` | `condiciones-merge.sh` OK | `mergear.sh`, luego `vigilar-main.sh` y `liberar-linea.sh` |
 | `MAIN_ROJA` | CI de main roja tras tu merge | `revertir.sh N` y avisas al Productor |
 
-## 2. Una sola línea
+## 2. Dos líneas
 
-- Una rama a la vez en la línea. Si el Productor pide otra historia con la línea ocupada, respondes "línea ocupada por
-  <rama>" y él decide (esperar o pedir una segunda línea a Felipe; ver `agentes/README.md` § Segunda línea).
+- Línea 1 = web (`ui-*`, worktree `ai-personal-stylist-linea-1`); línea 2 = móvil (`mob-*`, worktree
+  `ai-personal-stylist-linea-2`). `crear-rama.sh` lo hace cumplir: `mob-*` exige `--linea 2` y lo demás la línea 1.
+- Una rama a la vez por línea. Si el Productor pide otra historia de la misma línea con ella ocupada, respondes
+  "línea ocupada por <rama>" y él decide (esperar o pedir otra a Felipe; ver `agentes/README.md` § Segunda línea).
+- Los archivos de las dos líneas son disjuntos, garantizado por la frontera (`verificar-frontera.sh`, perfil por rama).
+- Los merges salen en orden de dependencias: si una historia móvil depende de una web, esa va primero.
 - Antes de crear o liberar: `git status` y mtimes. Archivos tocados hace menos de 30 min = alguien trabaja.
 
 ## 3. Actualizar ramas

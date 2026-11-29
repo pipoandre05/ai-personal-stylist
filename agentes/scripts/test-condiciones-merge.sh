@@ -147,5 +147,11 @@ antes=$(head -c 200 docs/superpowers/hilos/ui-1.md)
 echo "otra" | bash "$HILO" turno ui-1 Constructor respuesta >/dev/null
 [ "$(head -c 200 docs/superpowers/hilos/ui-1.md)" = "$antes" ] && ok || mal "append-only: cambió el inicio"
 
+# hilo.sh: rol ConstructorMovil (línea 2)
+echo x | bash "$HILO" turno ui-1 ConstructorMovil nota >/dev/null 2>&1; [ $? = 0 ] && ok || mal "ConstructorMovil puede dar turno"
+echo x | bash "$HILO" veredicto ui-1 ConstructorMovil aprobado "$SHA2" >/dev/null 2>&1; [ $? = 2 ] && ok || mal "ConstructorMovil no da veredicto"
+bash "$HILO" crear mob-e1-h01 "Entrar" >/dev/null 2>&1
+[ -f docs/superpowers/hilos/mob-e1-h01.md ] && ok || mal "crear mob-e1-h01 debe crear el archivo"
+
 echo "condiciones-merge + hilo: $pasa pasan, $falla fallan"
 [ "$falla" -eq 0 ]

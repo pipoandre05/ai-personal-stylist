@@ -14,14 +14,15 @@
 #   hilo.sh vueltas <id>                            cuántas vueltas QA→Constructor van (tope 4)
 #   hilo.sh estado <id>                             último veredicto de Revisor y de QA
 #
-# Rol: Productor | Diseño | Constructor | Revisor | QA | DevOps
+# Rol: Productor | Diseño | Constructor | ConstructorMovil | Revisor | QA | DevOps
+# (ConstructorMovil construye en la línea 2, rama equipo/mob-*; como Constructor, no emite veredicto)
 # tipo: encargo | hallazgos | respuesta | decision | nota | escalamiento
 # Un turno "hallazgos" de QA abre una vuelta; el Constructor responde con "respuesta".
 # Compatible con bash 3.2. Escribe con un candado (mkdir) para que dos bots no se pisen.
 set -uo pipefail
 
 TOPE_VUELTAS="${HILO_TOPE_VUELTAS:-4}"
-ROLES="Productor Diseño Constructor Revisor QA DevOps"
+ROLES="Productor Diseño Constructor ConstructorMovil Revisor QA DevOps"
 TIPOS="encargo hallazgos respuesta decision nota escalamiento"
 
 raiz=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "ERROR: no estoy dentro de un repo git" >&2; exit 2; }

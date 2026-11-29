@@ -20,7 +20,7 @@ else
     atras=$(git -C "$D" rev-list --count "HEAD..origin/main" 2>/dev/null || echo "?")
     sin=$(git -C "$D" status --porcelain | wc -l | tr -d ' ')
     echo "rama $rama · $atras commits atrás de main · $sin archivos sin commitear"
-    id=$(printf '%s' "${rama#equipo/}" | sed -n 's/^\([a-z][a-z0-9]*-[0-9][0-9]*\).*/\1/p')
+    id=$(printf '%s' "${rama#equipo/}" | grep -oE '^(mob-e[0-9]+-h[0-9]+|[a-z][a-z0-9]*-[0-9]+)')
     [ -n "$id" ] && (cd "$D" && bash agentes/scripts/hilo.sh estado "$id" 2>/dev/null | sed 's/^/  hilo: /')
   fi
 fi

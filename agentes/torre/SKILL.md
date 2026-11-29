@@ -1,12 +1,12 @@
 ---
 name: torre
-description: Torre de Control de ai-personal-stylist para el bot DevOps — usar cuando pidan el estado del equipo, crear la rama de una historia, actualizarla con main, abrir el PR, mergear, liberar la línea, vigilar la CI de main o revertir un merge que la rompió, o cuando invoquen /torre (estado | rama | actualizar | pr | mergear | liberar | vigilar | revertir | ensaya). Una línea, sin migraciones, merge por condiciones objetivas (sin etiqueta humana), squash, nunca rebase ni force.
+description: Torre de Control de ai-personal-stylist para el bot DevOps — usar cuando pidan el estado del equipo, crear la rama de una historia, actualizarla con main, abrir el PR, mergear, liberar la línea, vigilar la CI de main o revertir un merge que la rompió, o cuando invoquen /torre (estado | rama | actualizar | pr | mergear | liberar | vigilar | revertir | ensaya). Dos líneas (web y móvil), sin migraciones, merge por condiciones objetivas (sin etiqueta humana), squash, nunca rebase ni force.
 ---
 
 # Torre de Control — ai-personal-stylist (DevOps)
 
 Fork reducido de la Torre de Prendie (`prendie-torre/.claude/skills/torre/`). Lo que cambia (DP-21):
-**una sola línea**, **sin migraciones ni Supabase** (el equipo construye interfaz contra el asesor simulado),
+**dos líneas** (web = 1, móvil = 2), **sin migraciones ni Supabase** (el equipo construye interfaz contra el asesor simulado),
 **sin ClickUp** (el backlog del equipo son las historias UI-1…UI-6 del plan) y **merge por condiciones objetivas**:
 no existe `torre:aprobado`; mergeas tú cuando `agentes/scripts/condiciones-merge.sh` dice OK. El freno
 (`.claude/hooks/freno.sh`) vuelve a correr las condiciones antes de dejar empezar `mergear.sh`.
@@ -36,7 +36,7 @@ Scripts: `.claude/skills/torre/scripts/` (copia de `agentes/torre/scripts/`). Fr
 | Comando | Script | Cuándo |
 |---|---|---|
 | `/torre estado` | `estado.sh` | siempre que te pregunten "¿en qué está?" |
-| `/torre rama <id> <slug> "<título>" [deps…]` | `crear-rama.sh` | el Productor abre una historia. Crea `equipo/<id>-<slug>` desde `origin/main` en la línea 1 y el hilo |
+| `/torre rama <id> <slug> "<título>" [deps…] [--linea <n>]` | `crear-rama.sh` | el Productor abre una historia. Crea `equipo/<id>-<slug>` desde `origin/main` en la línea 1 (web, `ui-*`) o 2 (móvil, `mob-*`, con `--linea 2`) y el hilo |
 | `/torre actualizar` | `actualizar-rama.sh` | la rama quedó atrás de `main`. Merge limpio o nada: si hay conflicto, aborta y devuelves al Constructor |
 | `/torre pr` | `abrir-pr.sh` | Revisor y QA aprobaron en el hilo y el Constructor empujó. PR listo (no borrador), cuerpo desde el hilo |
 | `/torre mergear #N` | `mergear.sh N` | `condiciones-merge.sh N` dice OK. Squash, `--match-head-commit`, borra la rama remota del equipo |
