@@ -96,7 +96,8 @@ for c in "git push --force" "git push -f origin main" "git push origin +feat/x" 
   "gh api -X PUT repos/o/r/pulls/5/merge" "gh api -X PATCH repos/o/r/git/refs/heads/main" "gh secret set X" \
   "gh variable list" "gh repo delete o/r" "bash agentes/torre/scripts/mergear.sh 5" "./mergear.sh 5" \
   "$(printf 'cat <<EOF | bash\ngit push --force\nEOF')" 'bash -c "bash -c \"bash -c \\\"bash -c \\\\\\\"bash -c ls\\\\\\\"\\\"\""' \
-  'echo "sin cerrar' "cat web/.env.local 2>&1" "cat web/.env.local 2>/dev/null"; do
+  'echo "sin cerrar' "cat web/.env.local 2>&1" "cat web/.env.local 2>/dev/null" \
+  "2>x rm -rf ~" "2>/dev/null git push --force"; do
   bloquea_b "$H" "$c"
 done
 
@@ -153,7 +154,9 @@ for c in "eas build -p ios" "eas build" "eas submit -p ios" "eas update --channe
   "eas secret:create" "eas env:create" "eas login" "eas workflow:run x" "eas device:create" "npx eas-cli build" \
   "npx eas-cli@16.0.0 build" "bunx eas build" "npx expo install expo-camera" "expo install" "npx expo install --fix" \
   "npx expo install --check --fix" "npx expo prebuild" "npx expo run:ios" "eas loquesea" \
-  "eas build --profile view" "eas build -p ios 2>&1"; do
+  "eas build --profile view" "eas build -p ios 2>&1" "npx expo run ios" "npx expo run android" "bun x eas build" \
+  "npx @expo/cli install expo-camera" "npx @expo/cli@0.20.0 prebuild" "npx expo-cli install x" \
+  "npx expo install --check --fix=true"; do
   bloquea_b "$L" "$c"
 done
 for c in "eas --version" "eas whoami" "eas build:list --json" "eas build list" "eas build:view abc" \
@@ -162,6 +165,7 @@ for c in "eas --version" "eas whoami" "eas build:list --json" "eas build list" "
   pasa_b "$L" "$c"
 done
 bloquea_b "$L" "cat web/.env.local 2>&1"
+pasa_b "$L" "npx expo-doctor"
 
 # contexto de bot por nombre de carpeta (sin marcador) y sesiones que NO lo son
 for nombre in ai-personal-stylist-linea-2 ai-personal-stylist-torre; do
@@ -192,6 +196,7 @@ mkdir -p "$L2/agentes/scripts"; cp "$SCRIPTS_REALES/verificar-frontera.sh" "$L2/
 touch "$L2/.equipo-mausbot"; printf '.equipo-mausbot\n' >> "$L2/.git/info/exclude"
 pasa_t "$L" Write file_path "$L2/mobile/src/x.tsx"
 bloquea_t "$L" Write file_path "$L2/web/src/app/x.tsx"
+pasa_t "$L" Write file_path "$L2/docs/superpowers/hilos/mob-e1-h01.md"
 
 # identidad con la copia viva del hook (si existe)
 VIVO="$AQUI/../../../.claude/hooks/freno.sh"

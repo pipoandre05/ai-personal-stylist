@@ -445,10 +445,10 @@ def regla_expo(args):
     pos = [a for a in args if not a.startswith("-")]
     sub = pos[0] if pos else ""
     if sub in ("install", "add", "i"):
-        if "--check" in args and "--fix" not in args: return
+        if "--check" in args and not any(a == "--fix" or a.startswith("--fix=") for a in args): return
         bloquear("'expo install' cambia dependencias del proyecto: un bot no lo corre.",
                  "usa 'npx expo install --check' para verificar; las dependencias las declara el Productor en el hilo y las instala Felipe.")
-    if sub in ("prebuild", "run:ios", "run:android"):
+    if sub in ("prebuild", "run") or sub.startswith("run:"):
         bloquear("'expo %s' genera o compila el proyecto nativo: un bot no lo corre." % sub,
                  "EAS y el código nativo los corre Felipe o la sesión integradora (docs/movil/02 §5).")
 
@@ -555,9 +555,15 @@ def revisar_segmento(seg, cwd, prof):
             bloquear("redirigir hacia o desde '%s' (secretos) está prohibido." % r)
     if not args: return cwd
     a0 = args[0]
-    if "/" not in a0 and not a0.startswith("@"):
-        a0 = a0.split("@")[0]  # eas-cli@16.0.0 -> eas-cli
-    cmd = os.path.basename(a0); resto = args[1:]
+    if a0.startswith("@") and a0.count("/") == 1:
+        cmd = nombre_paquete(a0)  # @expo/cli@0.20.0 -> @expo/cli
+    else:
+        if "/" not in a0:
+            a0 = a0.split("@")[0]  # eas-cli@16.0.0 -> eas-cli
+        cmd = os.path.basename(a0)
+    if cmd in ("@expo/cli", "expo-cli"):
+        cmd = "expo"
+    resto = args[1:]
 
     # secretos
     if cmd not in LECTURA_INOCUA and any(es_secreto(a.split("=", 1)[-1]) for a in resto):
@@ -603,6 +609,11 @@ def revisar_segmento(seg, cwd, prof):
         revisar_segmento(resto[k:], cwd, prof + 1); return cwd
     if cmd in ("npx", "bunx", "pnpx"):
         k = 0
+        while k < len(resto) and resto[k].startswith("-"): k += 1
+        if k < len(resto): revisar_segmento(resto[k:], cwd, prof + 1)
+        return cwd
+    if cmd == "bun" and resto[:1] == ["x"]:
+        k = 1
         while k < len(resto) and resto[k].startswith("-"): k += 1
         if k < len(resto): revisar_segmento(resto[k:], cwd, prof + 1)
         return cwd
