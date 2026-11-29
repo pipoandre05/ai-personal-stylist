@@ -81,7 +81,7 @@ When `zipalign` reports a misaligned library like `libfoo.so`, find its source p
 find node_modules -name "libfoo.so" 2>/dev/null
 
 # Or search gradle files for references
-grep -r "foo" node_modules/*/android --include="*.gradle" 2>/dev/null
+rg -n "foo" node_modules/*/android -g "*.gradle" 2>/dev/null
 ```
 
 Once identified, update the dependency or contact the vendor for a 16KB-compatible build.

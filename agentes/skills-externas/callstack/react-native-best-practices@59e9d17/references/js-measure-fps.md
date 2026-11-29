@@ -15,7 +15,7 @@ Monitor and measure JavaScript frame rate to quantify app smoothness and identif
 # Shake device → Dev Menu → "Perf Monitor"
 
 # Method 2: Flashlight (Android, detailed reports)
-# Install Flashlight from an official, verified release channel first.
+# Flashlight es una CLI externa: no se instala por cuenta propia; proponer a Felipe instalarla (version fijada) antes.
 flashlight measure
 ```
 
@@ -71,7 +71,7 @@ The image shows FlatList (score: 3) vs FlashList (score: 67) - a dramatic differ
 
 **Installation:**
 
-Install Flashlight from the vendor's official release channel before using it. Prefer a package manager or a version-pinned binary with checksum/signature verification. Do not pipe a remote install script directly into a shell.
+Adaptacion local: Flashlight es una CLI externa; no instalarla globalmente ni por cuenta propia. Proponer a Felipe instalarla desde el canal oficial con version fijada.
 
 **Usage:**
 

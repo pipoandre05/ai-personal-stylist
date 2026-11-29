@@ -18,10 +18,10 @@ npx react-native bundle \
   --platform ios \
   --sourcemap-output output.js.map \
   --dev false --minify true && \
-npx source-map-explorer output.js --no-border-checks
+npx source-map-explorer@2.5.3 output.js --no-border-checks
 
 # Expo
-EXPO_UNSTABLE_ATLAS=true npx expo export --platform ios && npx expo-atlas
+EXPO_UNSTABLE_ATLAS=true npx expo export --platform ios && npx expo-atlas@0.5.0
 ```
 
 ## When to Use
@@ -73,7 +73,7 @@ npx expo export --platform ios --source-maps --output-dir dist
 ### Analyze
 
 ```bash
-npx source-map-explorer output.js --no-border-checks
+npx source-map-explorer@2.5.3 output.js --no-border-checks
 ```
 
 **Note**: `--no-border-checks` needed due to Metro's non-standard source maps.
@@ -113,7 +113,7 @@ EXPO_UNSTABLE_ATLAS=true npx expo export
 Then launch UI:
 
 ```bash
-npx expo-atlas
+npx expo-atlas@0.5.0
 ```
 
 ![Expo Atlas Treemap](images/expo-atlas-treemap.png)
@@ -146,7 +146,7 @@ npx react-native bundle \
   --json stats.json
 
 # Analyze
-npx bundle-stats --html --json stats.json
+npx bundle-stats@4.23.1 --html --json stats.json
 ```
 
 ### Rsdoctor
@@ -220,7 +220,7 @@ npx react-native bundle ... --bundle-output current.js --sourcemap-output curren
 ### Re.Pack (automated)
 
 ```bash
-npx bundle-stats compare baseline-stats.json current-stats.json
+npx bundle-stats@4.23.1 compare baseline-stats.json current-stats.json
 ```
 
 ## Quick Commands
@@ -236,7 +236,7 @@ npx react-native bundle \
   --sourcemap-output ios-bundle.js.map \
   --dev false \
   --minify true && \
-npx source-map-explorer ios-bundle.js --no-border-checks
+npx source-map-explorer@2.5.3 ios-bundle.js --no-border-checks
 
 # Android bundle analysis  
 npx react-native bundle \
@@ -246,7 +246,7 @@ npx react-native bundle \
   --sourcemap-output android-bundle.js.map \
   --dev false \
   --minify true && \
-npx source-map-explorer android-bundle.js --no-border-checks
+npx source-map-explorer@2.5.3 android-bundle.js --no-border-checks
 ```
 
 **Expo:**
@@ -254,7 +254,7 @@ npx source-map-explorer android-bundle.js --no-border-checks
 ```bash
 # Use Expo Atlas (recommended for Expo projects)
 EXPO_UNSTABLE_ATLAS=true npx expo export --platform ios
-npx expo-atlas
+npx expo-atlas@0.5.0
 ```
 
 ## Related Skills

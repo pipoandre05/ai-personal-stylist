@@ -10,7 +10,7 @@
 ## Cambios respecto al original
 
 1. Quitada la seccion final "Submitting Feedback" (el comando `feedback` del agent CLI enviaba datos del proyecto a Expo).
-2. `npx --yes @expo/agent-cli@latest` pasa a `npx @expo/agent-cli@1.0.36` (sin `--yes`, version de `npm view` el 2026-11-28).
+2. `npx --yes @expo/agent-cli@latest` pasa a `npx @expo/agent-cli@1.0.36` (sin `--yes`, version de `npm view` el 2026-11-29).
 3. `expo@next` y `expo@latest` pasan a `expo@58.1.0` (SDK fijado del equipo: 58); no se instalan betas; la seccion de betas se reescribe.
 4. `watchman watch-del-all` (global) pasa a `watchman watch-del "$PWD"` (solo este proyecto).
 5. `prebuild --clean` ahora indica requerir aprobacion explicita de Felipe antes.

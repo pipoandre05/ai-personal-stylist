@@ -82,7 +82,7 @@ npx react-native bundle \
   --sourcemap-output output.js.map \
   --dev false --minify true
 
-npx source-map-explorer output.js --no-border-checks
+npx source-map-explorer@2.5.3 output.js --no-border-checks
 ```
 
 **Verify improvement after optimization:**

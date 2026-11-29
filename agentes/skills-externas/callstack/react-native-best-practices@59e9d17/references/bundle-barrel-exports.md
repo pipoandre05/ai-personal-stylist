@@ -193,8 +193,8 @@ import Button from 'react-native-paper/lib/module/components/Button';
 Look for `index.ts` files with multiple exports:
 
 ```bash
-grep -r "export \* from" src/
-grep -r "export { .* } from" src/
+rg -n -F "export \* from" src/
+rg -n "export \{ .* \} from" src/
 ```
 
 ### Step 2: Update Imports

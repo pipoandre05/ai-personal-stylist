@@ -159,7 +159,7 @@ Use tools before adding to project:
 # TinyPNG (web)
 # sharp (programmatic)
 
-npx sharp-cli input.jpg -o output.jpg --quality 80
+npx sharp-cli@6.1.0 input.jpg -o output.jpg --quality 80
 ```
 
 ### 2. Use Appropriate Formats

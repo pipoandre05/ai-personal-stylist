@@ -38,9 +38,9 @@ Most Expo apps work in Expo Go without any custom native code. Before you make a
 
 ### When Custom Builds Are Required
 
-You need a custom build (`npx @expo/agent-cli@1.0.36 dev --ios --dev-client` or `--android --dev-client`, or `npx eas-cli@27.11.0 build`) ONLY when using:
+> Adaptacion local (gate para bots): un bot NUNCA corre `@expo/agent-cli dev --dev-client`, `prebuild`, `run:*`, `--eas` ni `eas build`; los propone a Felipe o a la sesion integradora. Con Expo Go un bot solo puede usar `status`, `start` y `dev:stop`.
 
-> Adaptacion local: cualquier build de EAS (`eas build`) requiere aprobacion explicita de Felipe; para los bots esta bloqueado por el freno. Proponerlo, no ejecutarlo.
+You need a custom build (`npx @expo/agent-cli@1.0.36 dev --ios --dev-client` or `--android --dev-client`, or `npx eas-cli@27.11.0 build`) ONLY when using:
 
 - **Local Expo modules** (custom native code in `modules/`)
 - **Apple targets** (widgets, app clips, extensions via `@bacons/apple-targets`)

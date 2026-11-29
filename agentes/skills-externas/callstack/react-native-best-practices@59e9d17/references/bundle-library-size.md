@@ -15,7 +15,7 @@ Evaluate third-party library size impact before adding to your project.
 # Visit: https://bundlephobia.com/package/[package-name]
 
 # Or use CLI
-npx bundle-phobia-cli <package-name>
+npx bundle-phobia-cli@0.15.0 <package-name>
 ```
 
 ## When to Use
@@ -132,7 +132,7 @@ Bundlephobia, pkg-size.dev, and Import Cost measure JavaScript package cost. The
 
 ```bash
 # Check size before installing
-npx bundle-phobia-cli <package-name>
+npx bundle-phobia-cli@0.15.0 <package-name>
 
 # Or use npm directly (less accurate)
 npm pack <package-name> --dry-run 2>&1 | grep "total files"

@@ -10,7 +10,7 @@
 ## Cambios respecto al original
 
 1. Quitada la seccion final "Submitting Feedback" (el comando `feedback` del agent CLI enviaba datos del proyecto a Expo).
-2. `npx --yes @expo/agent-cli@latest` pasa a `npx @expo/agent-cli@1.0.36` (sin `--yes`, version de `npm view` el 2026-11-28).
+2. `npx --yes @expo/agent-cli@latest` pasa a `npx @expo/agent-cli@1.0.36` (sin `--yes`, version de `npm view` el 2026-11-29).
 3. `npx --yes eas-cli@latest` pasa a `npx eas-cli@27.11.0` (sin `--yes`).
 4. El comando de TestFlight ya no lleva `--submit` por defecto; se agrega la advertencia de que enviar a App Store Connect requiere aprobacion explicita de Felipe.
 5. `eas credentials` solo con aprobacion de Felipe (nota agregada).

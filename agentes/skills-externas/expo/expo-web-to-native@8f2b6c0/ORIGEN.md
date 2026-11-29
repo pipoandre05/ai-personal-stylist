@@ -10,10 +10,11 @@
 ## Cambios respecto al original
 
 1. Quitada la seccion final "Submitting Feedback" (el comando `feedback` del agent CLI enviaba datos del proyecto a Expo).
-2. `npx --yes @expo/agent-cli@latest` pasa a `npx @expo/agent-cli@1.0.36` (sin `--yes`, version de `npm view` el 2026-11-28).
+2. `npx --yes @expo/agent-cli@latest` pasa a `npx @expo/agent-cli@1.0.36` (sin `--yes`, version de `npm view` el 2026-11-29).
 3. Marca "Solo sesion integradora. Nunca a un bot." al inicio del `SKILL.md`.
 4. Quitado el autolanzamiento del loop `/goal` (SKILL.md y `references/run-as-goal.md`): un loop desatendido solo con aprobacion explicita de Felipe. Corregida la ruta de `run-as-goal.md` a la ruta local.
 5. `references/verify-on-device.md`: quitada la seccion de instalacion (`npm i -g agent-browser`, `npm i -g @swmansion/argent`, `agent-browser install` que descarga Chrome); `agent-browser` 0.45.0 y `@swmansion/argent` 0.35.0 quedan como opcionales, solo con `npx <paquete>@<version>` y aprobacion de Felipe. Quitado "no caer a capturas manuales": se usan las herramientas ya aprobadas (Browser pane, Playwright, simulador).
+6. `verify-on-device.md`: `agent-browser ...` y `argent run ...` pasan a `npx agent-browser@0.45.0 ...` y `npx @swmansion/argent@0.35.0 run ...`.
 
 ## Versiones fijadas
 

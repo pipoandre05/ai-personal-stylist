@@ -16,7 +16,7 @@ Las copian a `.claude/skills/` de la Torre y de cada linea `agentes/scripts/prep
 | Diseno | `expo-native-ui`, `expo-design-system` |
 | QA | `react-native-testing` |
 
-Productor y DevOps (Torre) no las usan; la carpeta de la Torre recibe las 8 porque las lineas se arman desde ella.
+La tabla es **orientativa**: `preparar-carpetas.sh` copia las 8 skills de bot a la Torre y a cada linea, asi que todos los bots pueden verlas. Lo que se hace cumplir es que las 3 skills de la sesion integradora nunca se copian. Productor y DevOps (Torre) no las usan; la carpeta de la Torre recibe las 8 porque las lineas se arman desde ella.
 
 ## Cuando se usa cada una
 

@@ -6,10 +6,10 @@
 
 ```json
 {
-  "react-native-wgpu": "^0.4.1",
+  "react-native-wgpu": "0.4.1",
   "three": "0.172.0",
-  "@react-three/fiber": "^9.4.0",
-  "wgpu-matrix": "^3.0.2",
+  "@react-three/fiber": "9.4.0",
+  "wgpu-matrix": "3.0.2",
   "@types/three": "0.172.0"
 }
 ```
@@ -490,7 +490,7 @@ await state.gl.init();
 
 ## Building
 
-WebGPU requires a custom build:
+WebGPU requires a custom build. **Gate (adaptacion local):** un bot no corre este comando ni `prebuild`, `run:*`, `--eas` o `eas build`: los propone a Felipe o a la sesion integradora y espera su aprobacion.
 
 ```bash
 npx @expo/agent-cli@1.0.36 dev --ios --dev-client --detach --wait-ready

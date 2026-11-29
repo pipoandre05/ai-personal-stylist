@@ -9,12 +9,12 @@ Adaptacion local: la web se captura con las herramientas ya aprobadas del proyec
 
 ## The workflow
 
-**A. Capture the web original** with agent-browser — the source of truth for parity. Run the web app (its `pnpm dev` server, or the **deployed URL** if local setup needs DB/auth env), then:
+**A. Capture the web original** with `npx agent-browser@0.45.0` (opcional) — the source of truth for parity. Run the web app (its `pnpm dev` server, or the **deployed URL** if local setup needs DB/auth env), then:
 
 ```bash
-agent-browser open "<web-url>/<route>?<params>"
-agent-browser snapshot --json      # structure to diff
-agent-browser screenshot web.png   # visual reference
+npx agent-browser@0.45.0 open "<web-url>/<route>?<params>"
+npx agent-browser@0.45.0 snapshot --json      # structure to diff
+npx agent-browser@0.45.0 screenshot web.png   # visual reference
 ```
 
 **Tip:** capture web baselines for every screen once, up front, then diff against them instead of re-opening the web app each iteration.
@@ -22,7 +22,7 @@ agent-browser screenshot web.png   # visual reference
 **B. Capture the native screen** (iOS shown via `simctl`; Android note below):
 1. Run the app: `npx @expo/agent-cli@1.0.36 dev --ios --go --detach --wait-ready`. It starts the dev server in the background, installs Expo Go when missing, and opens the app on a simulator. Its `Device` line names that simulator and its UDID; use that UDID below, because other simulators can also be booted. In Expo Go, `navigate` adds no launch flags, so the onboarding sheet, dev menu, and Tools button can still show. To keep them out of your screenshots, see `../../expo-overview/references/launch-without-dev-menu.md`. On **SDK 56+ both `@expo/ui` and DOM components run in Expo Go** — no dev build, no `react-native-webview` to install; reach for a dev build (the `expo-dev-client` skill) only for *custom* native modules. Stale-bundle trap: a CI-mode Metro + cached Expo Go can show an old build — terminate Expo Go and add `--clear` if a change doesn't appear.
 2. Open the route: `npx @expo/agent-cli@1.0.36 navigate "/<route>?<params>" --ios`, or argent `launch-app` + `gesture-tap`.
-3. Capture: `xcrun simctl io <udid> screenshot native.png`, or `argent run describe --udid <udid>` for structure.
+3. Capture: `xcrun simctl io <udid> screenshot native.png`, or `npx @swmansion/argent@0.35.0 run describe --udid <udid>` for structure.
 
 > **Android:** `simctl` is iOS-only. Use an Android emulator: `npx @expo/agent-cli@1.0.36 dev --android --go --detach --wait-ready` (or `--dev-client` for a dev build), then `npx @expo/agent-cli@1.0.36 navigate "/<route>" --android`. The `Device` line of `dev` names the emulator serial. Capture with `adb -s <serial> exec-out screencap -p > native.png`, and `adb -s <serial> shell screenrecord` for motion.
 
