@@ -99,6 +99,42 @@ bash "$C" abc --repo "$R" >/dev/null 2>&1; [ $? = 2 ] && ok || mal "PR no numér
 json "$T/pr.json" '.headRefName="equipo/ui-9-no-existe"'
 CONDICIONES_GH_JSON="$T/pr.json" bash "$C" 7 --repo "$R" >/dev/null 2>&1; [ $? = 2 ] && ok || mal "rama inexistente debe dar 2"
 
+# ---- escenario móvil: rama equipo/mob-e1-h01-login (perfil móvil, check verify-mobile) ----
+git switch -q main
+git switch -qc equipo/mob-e1-h01-login origin/main
+bash "$HILO" crear mob-e1-h01 "Login móvil" >/dev/null
+mkdir -p mobile/src/app; echo m > mobile/src/app/index.tsx
+git add -A; git commit -qm "feat: login movil"
+SHAM=$(git rev-parse HEAD)
+echo "Revisión ok" | bash "$HILO" veredicto mob-e1-h01 Revisor aprobado "$SHAM" >/dev/null
+echo "Humo ok"     | bash "$HILO" veredicto mob-e1-h01 QA aprobado "$SHAM" >/dev/null
+git add -A; git commit -qm "docs: veredictos movil"; git push -q origin equipo/mob-e1-h01-login; git fetch -q origin
+
+json_mob() { # json_mob <archivo> [jq-modificación]
+  local h; h=$(git -C "$R" rev-parse "origin/equipo/mob-e1-h01-login")
+  jq -n --arg oid "$h" '{state:"OPEN",isDraft:false,baseRefName:"main",headRefName:"equipo/mob-e1-h01-login",headRefOid:$oid,
+     labels:[],mergeable:"MERGEABLE",
+     statusCheckRollup:[{name:"verify",status:"COMPLETED",conclusion:"SUCCESS"},{name:"verify-mobile",status:"COMPLETED",conclusion:"SUCCESS"}],
+     files:[{path:"mobile/src/app/index.tsx"},{path:"docs/superpowers/hilos/mob-e1-h01.md"}]}' | jq "${2:-.}" > "$1"
+}
+espera_mob() { # espera_mob <codigo> <desc> [jq-mod] [texto-esperado-en-salida]
+  json_mob "$T/pr.json" "${3:-.}"
+  CONDICIONES_GH_JSON="$T/pr.json" bash "$C" 8 --repo "$R" > "$T/salida" 2>&1; local got=$?
+  [ "$got" = "$1" ] && ok || { mal "$2 (esperaba $1, salió $got)"; sed 's/^/    /' "$T/salida"; }
+  if [ -n "${4:-}" ]; then grep -q -- "$4" "$T/salida" && ok || { mal "$2 (la salida no menciona '$4')"; sed 's/^/    /' "$T/salida"; }; fi
+}
+espera_mob 0 "móvil: verify y verify-mobile en verde"
+espera_mob 1 "móvil: falta verify-mobile" '.statusCheckRollup=[{name:"verify",status:"COMPLETED",conclusion:"SUCCESS"}]' "verify-mobile"
+espera_mob 1 "móvil: verify-mobile en rojo" '.statusCheckRollup[1].conclusion="FAILURE"'
+espera_mob 1 "packages sin verify" '.statusCheckRollup=[{name:"verify-mobile",status:"COMPLETED",conclusion:"SUCCESS"}] | .files=[{path:"packages/tokens/src/a.ts"}]' "verify"
+# frontera: la rama móvil toca web/ → fuera de la frontera del perfil móvil
+mkdir -p web/src/app; echo m > web/src/app/page.tsx; git add -A; git commit -qm "toca web desde movil"
+SHAF=$(git rev-parse HEAD)
+echo ok | bash "$HILO" veredicto mob-e1-h01 Revisor aprobado "$SHAF" >/dev/null
+echo ok | bash "$HILO" veredicto mob-e1-h01 QA aprobado "$SHAF" >/dev/null
+git add -A; git commit -qm "docs: aprueban"; git push -q origin equipo/mob-e1-h01-login; git fetch -q origin
+espera_mob 1 "móvil: toca web/src/app/page.tsx fuera de la frontera" '.' "frontera"
+
 # hilo.sh: validaciones y tope de vueltas
 git switch -q equipo/ui-1-hilo
 bash "$HILO" turno ui-1 Gerente nota </dev/null >/dev/null 2>&1; [ $? = 2 ] && ok || mal "rol inválido"

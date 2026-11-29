@@ -4,10 +4,12 @@
 # Reemplaza la etiqueta torre:aprobado de Prendie por condiciones objetivas
 # (DP-21). Lo corren DevOps (mergear.sh) y el freno (antes de dejar pasar
 # `gh pr merge` o `mergear.sh`). Todas deben cumplirse:
-#   1. PR abierto, no borrador, contra main, desde una rama equipo/<id>-<slug>.
+#   1. PR abierto, no borrador, contra main, desde una rama equipo/<id>-<slug>
+#      (id de web `ui-1` o móvil `mob-e1-h01`).
 #   2. Sin pausa: ni la etiqueta `equipo:pausa` en el PR ni el archivo .torre/PAUSA.
-#   3. CI en verde: ningún check rojo ni corriendo; si el PR toca web/**, el check
-#      `verify` (npm run verify en GitHub) tiene que estar en SUCCESS.
+#   3. CI en verde: ningún check rojo ni corriendo; si el PR toca web/** o packages/**,
+#      el check `verify` tiene que estar en SUCCESS; si toca mobile/** o packages/**,
+#      el check `verify-mobile` también.
 #   4. GitHub lo reporta MERGEABLE y el sha del PR es el mismo que ve git.
 #   5. Rama al día con main por merge: origin/main está contenido en la rama.
 #   6. El diff respeta la frontera (verificar-frontera.sh).
@@ -60,10 +62,10 @@ oid=$(jq -r '.headRefOid // ""' <<<"$INFO")
 [ "$base" != "main" ] && falta "no apunta a main (apunta a '$base')"
 id=""
 case "$head" in
-  equipo/*) id=$(printf '%s' "${head#equipo/}" | sed -n 's/^\([a-z][a-z0-9]*-[0-9][0-9]*\).*/\1/p') ;;
+  equipo/*) id=$(printf '%s' "${head#equipo/}" | grep -oE '^(mob-e[0-9]+-h[0-9]+|[a-z][a-z0-9]*-[0-9]+)' | head -n 1) ;;
   *) falta "la rama '$head' no es del equipo (equipo/<id>-<slug>)" ;;
 esac
-[ -z "$id" ] && case "$head" in equipo/*) falta "no saco el id de historia de '$head' (se espera equipo/ui-1-slug)" ;; esac
+[ -z "$id" ] && case "$head" in equipo/*) falta "no saco el id de historia de '$head' (se espera equipo/ui-1-slug o equipo/mob-e1-h01-slug)" ;; esac
 
 # 2. pausa
 jq -e '[.labels[]?.name] | index("equipo:pausa") != null' >/dev/null <<<"$INFO" && falta "el PR tiene la etiqueta equipo:pausa"
@@ -71,20 +73,26 @@ PAUSA="${TORRE_PAUSA:-$REPO/.torre/PAUSA}"
 [ -e "$PAUSA" ] && falta "el equipo está en pausa ($PAUSA existe)"
 
 # 3. CI
-read -r rojo pend total verify_ok < <(jq -r '
+read -r rojo pend total verify_ok verify_mobile_ok < <(jq -r '
   def rojo: (.conclusion // "" | ascii_upcase) as $c | (.state // "" | ascii_upcase) as $s
     | ($c|IN("FAILURE","CANCELLED","TIMED_OUT","ACTION_REQUIRED","STARTUP_FAILURE","STALE")) or ($s|IN("FAILURE","ERROR"));
   def pend: (.status // "" | ascii_upcase) as $st | (.state // "" | ascii_upcase) as $s
     | (has("status") and $st != "COMPLETED") or ($s|IN("PENDING","EXPECTED"));
   [.statusCheckRollup[]?] as $ch
   | [($ch|map(select(rojo))|length), ($ch|map(select(pend))|length), ($ch|length),
-     ($ch|map(select(((.name // .context // "") == "verify") and (((.conclusion // .state // "")|ascii_upcase) == "SUCCESS")))|length)]
+     ($ch|map(select(((.name // .context // "") == "verify") and (((.conclusion // .state // "")|ascii_upcase) == "SUCCESS")))|length),
+     ($ch|map(select(((.name // .context // "") == "verify-mobile") and (((.conclusion // .state // "")|ascii_upcase) == "SUCCESS")))|length)]
   | @tsv' <<<"$INFO" 2>/dev/null) || { echo "ERROR: no pude leer los checks de CI" >&2; exit 2; }
 toca_web=$(jq -r '[.files[]?.path | select(startswith("web/"))] | length' <<<"$INFO")
+toca_mobile=$(jq -r '[.files[]?.path | select(startswith("mobile/"))] | length' <<<"$INFO")
+toca_packages=$(jq -r '[.files[]?.path | select(startswith("packages/"))] | length' <<<"$INFO")
 [ "${rojo:-0}" != "0" ] && falta "CI en rojo ($rojo checks)"
 [ "${pend:-0}" != "0" ] && falta "CI todavía corriendo ($pend checks)"
-if [ "${toca_web:-0}" != "0" ] && [ "${verify_ok:-0}" = "0" ]; then
-  falta "el PR toca web/ y no hay un check 'verify' en verde"
+if { [ "${toca_web:-0}" != "0" ] || [ "${toca_packages:-0}" != "0" ]; } && [ "${verify_ok:-0}" = "0" ]; then
+  falta "el PR toca web/ o packages/ y no hay un check 'verify' en verde"
+fi
+if { [ "${toca_mobile:-0}" != "0" ] || [ "${toca_packages:-0}" != "0" ]; } && [ "${verify_mobile_ok:-0}" = "0" ]; then
+  falta "el PR toca mobile/ o packages/ y no hay un check 'verify-mobile' en verde"
 fi
 
 # 4. mergeable
@@ -109,7 +117,7 @@ M=$(git -C "$REPO" rev-parse --verify --quiet "origin/main^{commit}") || { echo 
 git -C "$REPO" merge-base --is-ancestor "$M" "$H" || falta "la rama está atrás de main: actualizar-rama.sh (merge, nunca rebase)"
 
 # 6. frontera
-if ! salida=$(bash "$AQUI/verificar-frontera.sh" --repo "$REPO" "$M...$H" 2>&1); then
+if ! salida=$(bash "$AQUI/verificar-frontera.sh" --repo "$REPO" --rama "$head" "$M...$H" 2>&1); then
   falta "frontera: $(printf '%s' "$salida" | tr '\n' ' ' | cut -c1-400)"
 fi
 
