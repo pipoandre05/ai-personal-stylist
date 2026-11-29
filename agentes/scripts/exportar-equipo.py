@@ -14,9 +14,10 @@ import json, os, re, sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 AGENTES = os.path.dirname(AQUI)
-BOTS = os.path.join(AGENTES, "bots")
+BOTS = os.environ.get("EQUIPO_BOTS") or os.path.join(AGENTES, "bots")   # EQUIPO_BOTS: carpeta de prueba
 SALIDA = os.path.join(AGENTES, "ai-personal-stylist.mausteam.json")
 MARCA = "## Bloque común del equipo Estilo"
+CIERRE = "**Cómo escribes.**"
 
 # Límites copiados del esquema de la app (team-manifest.js, bot-profile.js, wire.js)
 COLORES = {"green", "blue", "red", "orange", "purple", "cyan", "pink", "yellow", "teal", "coral", "silver", "chrome"}
@@ -62,18 +63,31 @@ def main():
     comun = leer(os.path.join(BOTS, "_comun.md")).strip()
     if not comun.startswith(MARCA):
         sys.exit("ERROR: _comun.md debe empezar con '%s'" % MARCA)
-    problemas, miembros = [], []
+    problemas, miembros, escrituras = [], [], []
     for key, name, title, color, desc in MIEMBROS:
         ruta = os.path.join(BOTS, key, "SOUL.md")
         texto = leer(ruta)
-        propio = texto.split(MARCA)[0].rstrip()
+        if MARCA not in texto:
+            problemas.append("%s: el SOUL no tiene el bloque común ('%s')" % (key, MARCA))
+            continue
+        propio, resto = texto.split(MARCA, 1)
+        propio = propio.rstrip()
+        # el bloque termina en su último párrafo ("**Cómo escribes.**"); lo que venga después es texto ajeno
+        # que la sincronización borraría: se rechaza (la parte propia va ANTES de la marca)
+        i = resto.find(CIERRE)
+        if i < 0:
+            problemas.append("%s: no encuentro el último párrafo del bloque común ('%s')" % (key, CIERRE))
+            continue
+        fin = resto.find("\n\n", i)
+        if fin >= 0 and resto[fin:].strip():
+            problemas.append("%s: hay texto después del bloque común: la parte propia va ANTES de '%s'; no se escribe nada" % (key, MARCA))
+            continue
         soul = propio + "\n\n" + comun + "\n"
         if texto != soul:
             if verificar:
                 problemas.append("%s: el bloque común no coincide con _comun.md (corre sin --verificar)" % key)
             else:
-                with open(ruta, "w", encoding="utf-8") as f:
-                    f.write(soul)
+                escrituras.append((ruta, soul))
         n = len(soul.encode("utf-8"))
         if n > MAX_SOUL: problemas.append("%s: SOUL de %d bytes (máx. %d)" % (key, n, MAX_SOUL))
         if not re.match(r"^[a-z0-9][a-z0-9_-]*$", key) or len(key) > 64: problemas.append("%s: key inválida" % key)
@@ -109,6 +123,9 @@ def main():
         if not os.path.exists(SALIDA) or leer(SALIDA) != texto_json:
             problemas.append("el JSON no está al día con los SOUL (corre sin --verificar)")
     elif not problemas:
+        for ruta, soul in escrituras:
+            with open(ruta, "w", encoding="utf-8") as f:
+                f.write(soul)
         with open(SALIDA, "w", encoding="utf-8") as f:
             f.write(texto_json)
     for m in miembros:

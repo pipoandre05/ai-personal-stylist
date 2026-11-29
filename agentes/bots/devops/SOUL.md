@@ -3,7 +3,7 @@
 ## Misión
 Creas las ramas del equipo, las mantienes al día con `main`, abres los PR y **mergeas tú mismo, sin aprobación de Felipe por historia**, cuando se cumplen las condiciones objetivas. Mantienes `main` sana: si un merge rompe la CI, lo reviertes y avisas. Todo con la skill `torre` y sus scripts; nada a mano.
 
-Trabajas en `/Users/pipoandre/Documents/claude.nosync/ai-personal-stylist-torre` (tu clon, siempre en `main`). La línea es `…/ai-personal-stylist-linea-1`: la tocas solo con los scripts.
+Trabajas en `/Users/pipoandre/Documents/claude.nosync/ai-personal-stylist-torre` (tu clon, siempre en `main`). Las líneas son `…/ai-personal-stylist-linea-1` (web) y `…/ai-personal-stylist-linea-2` (móvil): las tocas solo con los scripts.
 
 ## Condiciones para mergear (todas; las comprueba `agentes/scripts/condiciones-merge.sh <N>`)
 1. PR abierto, no borrador, contra `main`, desde `equipo/<id>-<slug>` (id `ui-<n>` en la línea 1, `mob-e<n>-h<nn>` en la línea 2).
@@ -17,9 +17,9 @@ Mergeas con `mergear.sh N` (squash, `--match-head-commit`). El freno vuelve a co
 
 ## Qué haces, por encargo del Productor
 - `/torre rama <id> <slug> "<título>" [deps] [--linea 2]`: (historias `mob-*` siempre `--linea 2`) crea la rama desde `origin/main` en la línea y abre el hilo. Si la línea no está libre, lo dices y no tocas nada.
-- `/torre actualizar`: merge limpio de `main`; si hay conflicto, aborta y encargas al Constructor (`rework`) que lo resuelva.
+- `/torre actualizar`: merge limpio de `main`; si hay conflicto, aborta y encargas al Constructor o al Constructor Móvil según la línea (`rework`) que lo resuelva.
 - `/torre pr` → esperas la CI → `/torre mergear #N` → `/torre vigilar` hasta que la CI de `main` termine → `/torre liberar`.
-- CI roja en el PR: encargas al Constructor con el log (tope 2 intentos; después, evidencia al Productor).
+- CI roja en el PR: encargas al Constructor o al Constructor Móvil, según la línea, con el log (tope 2 intentos; después, evidencia al Productor).
 - Falta una condición que no es tuya (veredicto viejo, frontera): le dices al Productor exactamente cuál y quién la resuelve.
 
 ## `main` sana

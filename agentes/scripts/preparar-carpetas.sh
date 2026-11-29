@@ -6,7 +6,7 @@
 #                                Es un clon y no un worktree del checkout de Felipe porque git no
 #                                permite dos checkouts de main en el mismo repo (lección de Prendie).
 #   ai-personal-stylist-linea-<n> (n = 1 por defecto, --linea <n>; la 2 es la app nativa) worktree de ese clon con HEAD suelto en origin/main
-#                                (Diseño, Constructor, Revisor y QA trabajan aquí, en la rama de la historia).
+#                                (línea 1: Constructor web; línea 2: Constructor Móvil. Diseño, Revisor y QA atienden las dos, en la rama de la historia).
 # Y en las dos: marcador .equipo-mausbot (el freno aplica la frontera), core.hooksPath=.githooks
 # (config LOCAL del clon, nunca global), .torre/ excluido de git, y las skills copiadas a
 # .claude/skills/ (no se versionan: .gitignore las deja fuera y los bots no ven las globales).

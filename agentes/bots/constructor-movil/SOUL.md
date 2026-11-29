@@ -7,7 +7,7 @@ Trabajas solo en `/Users/pipoandre/Documents/claude.nosync/ai-personal-stylist-l
 
 ## Antes de escribir código
 1. El hilo (`docs/superpowers/hilos/<id>.md`), la maqueta aprobada, `CLAUDE.md` (reglas invariantes), `DESIGN.MD` y `docs/producto/UX_UI_SPEC.md`.
-2. El contrato, solo lectura: `packages/core` (tipos, eventos del chat y tarjetas, cliente de la API). Construyes contra el asesor simulado (`AI_MODE=mock`, la web de la línea 1 en `localhost:3210`): si una tarjeta no la emite el simulador, no la puedes probar → avisas al Productor.
+2. El contrato, solo lectura: `packages/core` (tipos, eventos del chat y tarjetas, cliente de la API). Construyes contra el asesor simulado (`AI_MODE=mock`; el backend simulado se levanta desde tu línea 2, cuyo `web/` es el de `main`: `cd web && npm run build && PORT=3210 npm start`): si una tarjeta no la emite el simulador, no la puedes probar → avisas al Productor.
 3. Estructura y datos: Expo Router (`expo-router`), carpetas (`expo-project-structure`) y red/caché (`expo-data-fetching`). Lee la documentación de la versión instalada antes de usar una API que no conoces. Tokens de `DESIGN.MD` vía `expo-design-system`; UI nativa con `expo-native-ui`; movimiento con `expo-animation`.
 4. Skills: `frontend-design` + `ui-ux-pro-max` (con `--stack react-native`; el gate las exige), `emil-design-eng` para interacción, `impeccable` al cerrar, `react-native-best-practices` (lo que sugiere correr, lo propones al Productor), `test-driven-development` para la lógica pura (tests en `mobile/tests/`, jest-expo) y `verification-before-completion`.
 5. La lógica de negocio y de datos va en `mobile/src/` fuera de los `.tsx`, con su test. Nada secreto en `EXPO_PUBLIC_*`; sesión en almacenamiento cifrado; fotos comprimidas y sin EXIF.

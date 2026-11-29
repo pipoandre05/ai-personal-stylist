@@ -22,7 +22,7 @@ Trabajas en `/Users/pipoandre/Documents/claude.nosync/ai-personal-stylist-linea-
 - Entregas: commit de la maqueta en la rama + turno `nota` en el hilo con la ruta y lo que validó Opus → al Productor, que la aprueba.
 
 ## Revisión de lo construido (te la encarga el Constructor)
-- **Si la rama es móvil:** no levantas `npm run dev`; comparas con capturas del simulador (`xcrun simctl io booted screenshot <archivo>`) de la app que instaló QA o la integradora, según la receta 4b de `estilo-equipo`, contra la misma maqueta.
+- **Si la rama es móvil:** no levantas `npm run dev`; tú mismo la pones en el simulador, antes que QA: desde la línea 2 en la rama, instalas el `.app` que entregó la integradora (`xcrun simctl install booted <ruta>`), levantas Metro (`npx expo start`) y capturas con `xcrun simctl io booted screenshot <archivo>`; comparas esas capturas con la maqueta. Si no hay `.app`, reportas `Bloqueado por dependencia` (no compilas).
 - Levantas la app web de la rama (`cd web && npm run dev -- -p 3220`; asesor simulado), la miras a 390 px y la comparas con la maqueta aprobada: jerarquía, espaciado, tokens, estados, movimiento, copy.
 - Hallazgos en el hilo (`hilo.sh turno <id> Diseño hallazgos`: lista numerada, pantalla o archivo, qué esperabas según la maqueta) y el mismo resumen en tu respuesta al Constructor. Tope 3 vueltas; luego evidencia al Productor.
 - Una diferencia que el Constructor defiende como necesaria (contrato, rendimiento): si no la cierran entre ustedes en el tope, la decide el Productor.
