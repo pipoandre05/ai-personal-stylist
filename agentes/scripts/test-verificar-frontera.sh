@@ -7,6 +7,17 @@ F="$AQUI/verificar-frontera.sh"
 T=$(mktemp -d "${TMPDIR:-/tmp}/frontera.XXXXXX")
 trap 'rm -rf "$T"' EXIT
 pasa=0; falla=0
+# con_limite <cmd…>: corta a los 5 s (sin `timeout`, que no viene en macOS) → salida 124
+con_limite() {
+  "$@" & local p=$!
+  ( sleep 5; kill "$p" 2>/dev/null ) & local k=$!
+  wait "$p" 2>/dev/null; local c=$?
+  kill "$k" 2>/dev/null; wait "$k" 2>/dev/null
+  [ "$c" -ge 128 ] && return 124
+  return "$c"
+}
+# repo neutro (rama main) para que el perfil de las pruebas --ruta no dependa del checkout
+git init -q -b main "$T/neutro"
 
 ok()   { pasa=$((pasa+1)); }
 mal()  { falla=$((falla+1)); echo "FALLA: $*"; }
@@ -19,7 +30,7 @@ espera() { # espera <codigo-esperado> <descripcion> <comando…>
 # --- rutas sueltas (modo --ruta, el que usa el freno) ---
 for r in web/src/app/asesor/page.tsx web/src/components/chat/hilo.tsx web/public/icono.svg \
          web/tests/ui/hilo.test.tsx docs/superpowers/hilos/ui-1.md docs/superpowers/mockups/x.html; do
-  espera 0 "permitida $r" bash "$F" --ruta "$r"
+  espera 0 "permitida $r" bash "$F" --repo "$T/neutro" --ruta "$r"
 done
 for r in web/src/lib/agent/run.ts web/src/lib/ai/claude.ts web/src/lib/domain/types.ts \
          web/src/lib/client/api.ts web/src/app/api/chat/route.ts web/supabase/migrations/001.sql \
@@ -29,24 +40,32 @@ for r in web/src/lib/agent/run.ts web/src/lib/ai/claude.ts web/src/lib/domain/ty
          web/.env.local web/.env.local.example .env ../fuera.txt /etc/passwd README.md \
          packages/core/src/sse.ts mobile/src/app/index.tsx packages/tokens/src/x.ts \
          package.json package-lock.json; do
-  espera 1 "prohibida $r" bash "$F" --ruta "$r"
+  espera 1 "prohibida $r" bash "$F" --repo "$T/neutro" --ruta "$r"
 done
 
 # --- perfil móvil ---
 for r in mobile/src/app/index.tsx mobile/assets/images/x.png mobile/tests/a.test.tsx \
-         packages/tokens/src/color.ts docs/superpowers/hilos/mob-e1-h01.md; do
-  espera 0 "móvil permitida $r" bash "$F" --perfil movil --ruta "$r"
+         packages/tokens/src/color.ts packages/tokens/tests/a.ts docs/superpowers/hilos/mob-e1-h01.md; do
+  espera 0 "móvil permitida $r" bash "$F" --repo "$T/neutro" --perfil movil --ruta "$r"
 done
 for r in web/src/app/page.tsx mobile/app.config.ts mobile/app.config.js mobile/app.config.json \
          mobile/eas.json mobile/ios/Podfile mobile/android/build.gradle mobile/package.json \
          mobile/jest.config.js mobile/tsconfig.json packages/core/src/sse.ts \
          packages/tokens/package.json package.json package-lock.json agentes/bots/qa/SOUL.md \
-         .github/workflows/ci.yml mobile/.env README.md ../x.ts; do
-  espera 1 "móvil prohibida $r" bash "$F" --perfil movil --ruta "$r"
+         .github/workflows/ci.yml mobile/.env README.md ../x.ts \
+         packages/tokens/scripts/src/x.js packages/tokens/node_modules/x/src/i.js \
+         packages/tokens/a/tests/x packages/src/x.ts; do
+  espera 1 "móvil prohibida $r" bash "$F" --repo "$T/neutro" --perfil movil --ruta "$r"
 done
-espera 2 "perfil inválido es error de uso" bash "$F" --perfil otro --ruta mobile/src/a.ts
-espera 0 "--rama mob manda sobre el cwd"   bash "$F" --rama equipo/mob-e1-h01-x --ruta mobile/src/a.ts
-espera 1 "--perfil web gana a --rama mob"  bash "$F" --perfil web --rama equipo/mob-e1-h01-x --ruta mobile/src/a.ts
+espera 2 "perfil inválido es error de uso" bash "$F" --repo "$T/neutro" --perfil otro --ruta mobile/src/a.ts
+espera 0 "--rama mob manda sobre el cwd"   bash "$F" --repo "$T/neutro" --rama equipo/mob-e1-h01-x --ruta mobile/src/a.ts
+espera 1 "--perfil web gana a --rama mob"  bash "$F" --repo "$T/neutro" --perfil web --rama equipo/mob-e1-h01-x --ruta mobile/src/a.ts
+
+espera 2 "--perfil sin valor falla cerrado" con_limite bash "$F" --perfil
+espera 2 "--rama sin valor falla cerrado"   con_limite bash "$F" --rama
+espera 2 "--ruta sin valor falla cerrado"   con_limite bash "$F" --ruta
+espera 0 "--rama refs/heads/ mob"           bash "$F" --repo "$T/neutro" --rama refs/heads/equipo/mob-e1-h01-x --ruta mobile/src/a.ts
+espera 0 "--rama refs/remotes/origin/ mob"  bash "$F" --repo "$T/neutro" --rama refs/remotes/origin/equipo/mob-e1-h01-x --ruta mobile/src/a.ts
 
 # --- ramas en un repo de mentira ---
 cd "$T" || exit 2
@@ -104,6 +123,7 @@ git switch -q equipo/mob-e1-h01-login
 espera 0 "--ruta con HEAD en rama mob"           bash "$F" --repo "$T/repo" --ruta mobile/src/x.tsx
 espera 1 "--ruta web/ con HEAD en rama mob"      bash "$F" --repo "$T/repo" --ruta web/src/app/page.tsx
 espera 0 "rango de shas sin --rama usa la rama actual (mob)" bash "$F" --repo "$T/repo" "origin/main...$SHA_MOB"
+espera 1 "--rama web gana a la rama mob del objeto" bash "$F" --repo "$T/repo" --rama equipo/ui-9-x equipo/mob-e1-h01-login
 git switch -q main
 espera 1 "--ruta mobile/ con HEAD en main (web)" bash "$F" --repo "$T/repo" --ruta mobile/src/x.tsx
 

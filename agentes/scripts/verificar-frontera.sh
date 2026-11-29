@@ -80,7 +80,7 @@ perfil_de_rama() {
 
 # motivo_ruta <ruta> [perfil] → imprime el motivo si está FUERA de la frontera; nada si está dentro.
 motivo_ruta() {
-  local r="$1" perfil="${2:-web}" p base pk
+  local r="$1" perfil="${2:-web}" p base pk pn pr
   r="${r#./}"
   case "$r" in
     /*|*..*) echo "ruta absoluta o con '..': no se puede evaluar"; return ;;
@@ -103,14 +103,18 @@ motivo_ruta() {
         *)  case "$r" in "$p"*) echo "prohibida para el perfil móvil ($p*)"; return ;; esac ;;
       esac
     done
-    # packages/<nombre>/package.json prohibido; packages/<nombre>/{src,tests}/ permitido
+    # packages/<nombre>/package.json prohibido; packages/<nombre>/{src,tests}/** permitido
+    # (primer segmento = nombre de paquete; segundo = src o tests, exactos)
     case "$r" in
-      packages/*/package.json)
+      packages/*)
         pk="${r#packages/}"
-        case "${pk%/package.json}" in */*) ;; *) echo "prohibida para el perfil móvil (packages/*/package.json)"; return ;; esac ;;
-      packages/*/src/*|packages/*/tests/*)
-        pk="${r#packages/}"
-        case "${pk%%/*}" in ""|.*) ;; *) return ;; esac ;;
+        pn="${pk%%/*}"; pr="${pk#*/}"
+        case "$pn" in ""|.|..|core) ;; *)
+          [ "$pr" != "$pk" ] && case "$pr" in
+            package.json) echo "prohibida para el perfil móvil (packages/*/package.json)"; return ;;
+            src/*|tests/*) return ;;
+          esac ;;
+        esac ;;
     esac
     for p in $PERMITIDAS_MOVIL; do
       case "$r" in "$p"*) return ;; esac
@@ -125,6 +129,10 @@ motivo_ruta() {
 
 BASE="origin/main"; REPO="."; RUTA=""; OBJ=""; PERFIL=""; RAMA=""
 while [ $# -gt 0 ]; do
+  case "$1" in
+    --base|--repo|--ruta|--perfil|--rama)
+      [ $# -lt 2 ] && { echo "ERROR: falta valor para $1" >&2; exit 2; } ;;
+  esac
   case "$1" in
     --base) BASE="${2:-}"; shift 2 ;;
     --repo) REPO="${2:-}"; shift 2 ;;
