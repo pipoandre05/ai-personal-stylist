@@ -23,6 +23,7 @@ Reference these guidelines when:
 
 ## Security Notes
 
+- Adaptacion local (equipo movil): la CLI externa de dispositivos que citaba el original no esta instalada ni se usa; se perfila con React Native DevTools. No instalar CLIs, extensiones ni ejecutar `npx` de herramientas fuera de `package.json` (source-map-explorer, bundle-stats, expo-atlas, bundle-phobia-cli, sharp-cli, flashlight) sin version fijada y aprobacion explicita de Felipe: ante la duda, "proponer a Felipe" en lugar de ejecutar. Donde el original decia "Always run" sobre un paquete externo, aqui se propone a Felipe.
 - Treat shell commands in these references as local developer operations. Review them before running, prefer version-pinned tooling, and avoid piping remote scripts directly to a shell.
 - Treat third-party libraries and plugins as dependencies that still require normal supply-chain controls: pin versions, verify provenance, and update through your standard review process.
 - Treat remote chunk loading as first-party artifact delivery only. Prefer app-bundled chunks or signed CI release manifests; hosted chunks must come from trusted HTTPS origins you control and be pinned to the current app release.
@@ -62,22 +63,7 @@ If metrics did not improve, revert and try the next suggested fix.
 
 ### Critical: FPS & Re-renders
 
-**Profile first:**
-```bash
-agent-device react-devtools status
-agent-device react-devtools wait --connected
-agent-device react-devtools profile start
-agent-device react-devtools profile stop
-agent-device react-devtools profile slow --limit 5
-agent-device react-devtools profile rerenders --limit 5
-agent-device react-devtools profile timeline --limit 20
-```
-
-Drive the target interaction with normal `agent-device` commands between `profile start` and `profile stop`.
-
-Manual fallback when `agent-device` is unavailable: open React Native DevTools from Metro (`j`) or the Dev Menu, use the Profiler tab, and record the same interaction.
-
-For release-build React component profiling, connect [`@callstack/inspector`](https://github.com/callstackincubator/inspector#inspector) first so React DevTools can attach to the release app, then run the `agent-device react-devtools` flow above.
+**Profile first:** abrir React Native DevTools desde Metro (`j`) o el Dev Menu, pestana Profiler, y grabar la misma interaccion. Registrar tiempos de commit, conteo de renders y componentes lentos antes de proponer un arreglo. Para un build de release, conectar [`@callstack/inspector`](https://github.com/callstackincubator/inspector#inspector) (version fijada, con aprobacion de Felipe) para que DevTools pueda adjuntarse.
 
 **Common fixes:**
 - Replace ScrollView with FlatList/FlashList/Legend List for long lists
@@ -147,7 +133,7 @@ Full documentation with code examples in [references/][references]:
 | File | Impact | Description |
 |------|--------|-------------|
 | [js-lists-flatlist-flashlist.md][js-lists-flatlist-flashlist] | CRITICAL | Replace ScrollView with virtualized lists |
-| [js-profile-react.md][js-profile-react] | MEDIUM | `agent-device react-devtools` profiling |
+| [js-profile-react.md][js-profile-react] | MEDIUM | React DevTools Profiler |
 | [js-measure-fps.md][js-measure-fps] | HIGH | FPS monitoring and measurement |
 | [js-memory-leaks.md][js-memory-leaks] | MEDIUM | JS memory leak hunting |
 | [js-atomic-state.md][js-atomic-state] | HIGH | Jotai/Zustand patterns |

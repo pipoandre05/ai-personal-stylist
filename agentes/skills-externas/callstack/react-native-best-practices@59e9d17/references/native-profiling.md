@@ -26,7 +26,7 @@ Use Xcode Instruments and Android Studio Profiler to identify native performance
 - Battery drain concerns
 - Need CPU/memory breakdown by thread
 
-> **Note**: This skill involves visual profiler output (Xcode Instruments, Android Studio Profiler). Use `agent-device` for runnable app evidence; install it through the environment's approved/trusted path or ask the user if verification needs it and it is missing. Profiler-specific GUI analysis may still require exported traces or human review. Record concrete thread names, stack frames, and durations in text when asking an agent to reason about them.
+> **Note**: This skill involves visual profiler output (Xcode Instruments, Android Studio Profiler). Adaptacion local: la CLI externa de dispositivos que citaba el original no esta instalada ni se usa en este equipo; la evidencia en dispositivo se reune con el simulador y las herramientas nativas, o se propone a Felipe. Profiler-specific GUI analysis may still require exported traces or human review. Record concrete thread names, stack frames, and durations in text when asking an agent to reason about them.
 
 ## iOS Profiling with Xcode
 

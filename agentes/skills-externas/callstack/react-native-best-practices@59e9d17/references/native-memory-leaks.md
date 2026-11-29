@@ -124,7 +124,7 @@ Repeat navigation and configuration-change flows, then check whether old activit
 
 React Native note: RN opts out via `android:configChanges` in manifest, but native code might not.
 
-Use `agent-device` to repeat rotation/navigation scenarios, capture snapshots/screenshots, and collect device evidence. If it is missing and device verification is needed, install it through the environment's approved/trusted path or ask the user to install or enable it. Read the `agent-device` skill or CLI help when available before writing exact commands.
+Adaptacion local: la CLI externa de dispositivos que citaba el original no esta instalada ni se usa en este equipo; la evidencia en dispositivo se reune con el simulador y las herramientas nativas, o se propone a Felipe.
 
 ## Debugging Workflow
 

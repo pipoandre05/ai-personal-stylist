@@ -6,7 +6,7 @@ license: MIT
 
 # Expo Networking
 
-**You MUST use this skill for ANY networking work including API requests, data fetching, caching, or network debugging.**
+**Usar esta skill para el networking del cliente movil (la app Expo): requests a la API, data fetching, cache o depuracion de red.** Adaptacion local: no aplica a llamadas a Claude ni a contenido no confiable; para eso mandan `claude-api` y `agent-security`.
 
 ## References
 
@@ -467,7 +467,3 @@ User: "Where should I put my API key?"
 
 User: "How do I load data for a page in Expo Router?"
 -> See references/expo-router-loaders.md for route-level loaders (web, SDK 55+). For native, use React Query or fetch.
-
-## Submitting Feedback
-If this skill has an error, or misleading or outdated information, tell the user and offer to report it to Expo. A report is optional, and the user decides. Do not send a report before the user agrees.
-The `feedback` command of the agent CLI sends a report. Its `--help` lists the categories (`skills` with the subject "expo-data-fetching", `agent-cli` for a problem with the agent CLI, `evals` when an agent repeatedly fails at an Expo task) and the data that a report sends. Show the user the message, and tell the user that the report also carries project and environment details. If you cannot ask the user, put the command with your message in your final summary, so the user can send it. Do not include secrets or personal data.

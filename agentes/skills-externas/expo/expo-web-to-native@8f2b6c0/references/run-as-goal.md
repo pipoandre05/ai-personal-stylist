@@ -6,7 +6,7 @@ Use it in one of two modes depending on the agent you're running.
 
 ## Mode A — the agent can run a goal loop
 
-Harnesses with a goal/loop command (Claude Code `/goal`, Codex CLI, or any harness of the same shape) can drive this themselves. Fill the template below and hand it to that command — the loop re-runs it until `migration-progress.md` has no unchecked nativize-now items.
+Adaptacion local: NO usar este modo por cuenta propia. Un loop `/goal` desatendido solo se lanza si Felipe lo aprueba explicitamente en el chat y lo lanza el.
 
 ## Mode B — the agent can't loop itself
 
@@ -19,7 +19,7 @@ Fill the two `<…>` slots, then run or hand off verbatim. It is written to surv
 ```
 Goal: migrate <APP NAME> from web to a native Expo app by following the expo-web-to-native skill, one screen per iteration, until done.
 
-Each iteration, FIRST re-read the playbook - plugins/expo/skills/expo-web-to-native/SKILL.md (and its references) - then:
+Each iteration, FIRST re-read the playbook - agentes/skills-externas/expo/expo-web-to-native@8f2b6c0/SKILL.md (and its references) - then:
 1. If migration-progress.md doesn't exist yet, do the skill's step 1 (Assess) to
    create the worklist, then stop. Otherwise open it and take the top unchecked
    item under "nativize-now"; if none are left unresolved (every nativize-now is

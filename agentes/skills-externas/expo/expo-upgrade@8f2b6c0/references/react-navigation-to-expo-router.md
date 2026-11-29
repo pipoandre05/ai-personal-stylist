@@ -15,11 +15,11 @@ In SDK 56+, application code must not import from `@react-navigation/*` directly
 Run from the project root over your application code (replace `src` with the actual directory or glob):
 
 ```sh
-npx expo-codemod sdk-56-expo-router-react-navigation-replace src
+npx expo-codemod@58.0.2 sdk-56-expo-router-react-navigation-replace src
 ```
 
 ```sh
-npx expo-codemod sdk-56-expo-router-react-navigation-replace '**/*.{ts,tsx,js,jsx}'
+npx expo-codemod@58.0.2 sdk-56-expo-router-react-navigation-replace '**/*.{ts,tsx,js,jsx}'
 ```
 
 ## Manual API mapping

@@ -34,7 +34,7 @@ useEffect(() => {
 
 - `react-native-performance` library (recommended)
 
-> **Note**: This skill involves visual timeline diagrams and profiler output. Use `agent-device` for cold-start evidence; install it through the environment's approved/trusted path or ask the user if verification needs it and it is missing. Timeline interpretation may still require exported metrics or human review. Record concrete marker names, durations, device tier, and startup type in text when asking an agent to reason about them.
+> **Note**: This skill involves visual timeline diagrams and profiler output. Adaptacion local: la CLI externa de dispositivos que citaba el original no esta instalada ni se usa en este equipo; la evidencia en dispositivo se reune con el simulador y las herramientas nativas, o se propone a Felipe. Timeline interpretation may still require exported metrics or human review. Record concrete marker names, durations, device tier, and startup type in text when asking an agent to reason about them.
 
 ## Understanding TTI
 

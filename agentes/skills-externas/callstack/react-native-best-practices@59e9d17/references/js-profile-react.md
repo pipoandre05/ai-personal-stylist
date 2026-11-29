@@ -6,21 +6,11 @@ tags: profiling, devtools, re-renders, flamegraph
 
 # Skill: Profile React Performance
 
-Identify unnecessary re-renders and performance bottlenecks in React Native apps using React Native DevTools through `agent-device react-devtools`.
+Identify unnecessary re-renders and performance bottlenecks in React Native apps using React Native DevTools through the DevTools Profiler.
 
 ## Quick Command
 
-```bash
-agent-device react-devtools status
-agent-device react-devtools wait --connected
-agent-device react-devtools profile start
-agent-device react-devtools profile stop
-agent-device react-devtools profile slow --limit 5
-agent-device react-devtools profile rerenders --limit 5
-agent-device react-devtools profile timeline --limit 20
-```
-
-Drive the target interaction with normal `agent-device` commands between `profile start` and `profile stop`. For targeted audits, profile the exact flow under review. Baseline output should include commit timeline, re-render counts, slow components, and a breakdown of the heaviest commit.
+Adaptacion local: el original usaba una CLI externa de dispositivos (no instalada ni auditada, quitada). Se perfila con React Native DevTools: abrirlo desde Metro (`j`) o el Dev Menu, pestana Profiler, y grabar la interaccion exacta bajo revision. Registrar tiempos de commit, conteo de renders, componentes lentos y el commit mas pesado.
 
 ## When to Use
 
@@ -31,86 +21,49 @@ Drive the target interaction with normal `agent-device` commands between `profil
 
 ## Prerequisites
 
-- React Native DevTools connection available through `agent-device react-devtools`
+- React Native DevTools connected to the running app (Metro `j` or Dev Menu)
 - App running in development mode
 - React DevTools version compatible with the app's React and React Native versions
 - For release-build profiling, [`@callstack/inspector`](https://github.com/callstackincubator/inspector#inspector) installed and connected first
 
-> **Note**: Prefer `agent-device react-devtools` over the visual DevTools UI for token-efficient React profiling and debugging. Use the visual UI or exported profiler JSON only when the CLI output is insufficient. Record concrete commit times, render counts, and component names.
-
-Manual fallback when `agent-device` is unavailable: open React Native DevTools from Metro (`j`) or the Dev Menu, use the Profiler tab, and record the same interaction. Keep this as fallback only; agent runs should prefer the CLI summaries above.
+> **Note**: Record concrete commit times, render counts, and component names.
 
 ## Step-by-Step Instructions
 
 ### 1. Connect React Native DevTools
 
-```bash
-agent-device react-devtools status
-agent-device react-devtools wait --connected
-```
-
-If `status` reports the helper is not running, start it first:
-
-```bash
-agent-device react-devtools start
-agent-device react-devtools wait --connected
-```
+Open React Native DevTools from Metro (`j`) or the Dev Menu and confirm the app appears connected.
 
 #### Release Builds
 
-React Native release builds do not expose the same profiling path by default. Before using `agent-device react-devtools` against a release app, wire in `@callstack/inspector`:
+React Native release builds do not expose the same profiling path by default. Before profiling a release app with DevTools, wire in `@callstack/inspector` (pinned, and only with Felipe's approval since it adds a dependency):
 
 ```bash
-npm install @callstack/inspector
-npx inspector start
+npm install @callstack/inspector@0.1.1
+npx @callstack/inspector@0.1.1 start
 ```
 
 Import `@callstack/inspector` as the first module in the app entrypoint, wrap Metro config with `withInspector(config, true)`, then build and run the app in release mode. For Expo, use a release build from prebuild/dev-client flow; Expo Go is not a release-build profiling target.
 
 ### 2. Record a Profiling Session
 
-```bash
-agent-device react-devtools profile start
-agent-device react-devtools profile stop
-```
+In the Profiler tab press record, drive the exact interaction or navigation flow under review, then stop.
 
-Drive the exact interaction or navigation flow under review between those two commands.
-
-For AI-agent workflows, treat this as a required sequence:
-
-1. Run `agent-device react-devtools status`.
-2. Run `agent-device react-devtools wait --connected`.
-3. Start profiling immediately before the audited interaction.
-4. Drive the flow with normal `agent-device` commands.
-5. Stop profiling.
-6. Inspect slow components, re-render counts, and commit timing before proposing fixes.
+1. Confirm DevTools is connected.
+2. Start profiling immediately before the audited interaction.
+3. Drive the flow.
+4. Stop profiling.
+5. Inspect slow components, re-render counts, and commit timing before proposing fixes.
 
 ### 3. Analyze Results
 
 ![React DevTools Flamegraph](images/devtools-flamegraph.png)
 
-Use bounded CLI summaries first:
-
-```bash
-agent-device react-devtools profile slow --limit 5
-agent-device react-devtools profile rerenders --limit 5
-agent-device react-devtools profile timeline --limit 20
-```
-
-Then drill into a specific component:
-
-```bash
-agent-device react-devtools profile report @c5
-agent-device react-devtools get component @c5
-```
-
-Use the component ref printed by `profile slow`, `profile rerenders`, or `get tree`; `@c5` is only an example.
-
-Use the visual flame graph or exported profiler JSON only when the bounded CLI summaries do not answer the question.
+Use the flame graph and the ranked chart to find the slowest components and the ones that re-render most; use "Why did this render?" on a specific component.
 
 ### 4. Profile JavaScript CPU
 
-For non-React CPU issues, use platform CPU profilers or `agent-device perf` instead of React DevTools render profiling.
+For non-React CPU issues, use platform CPU profilers instead of React DevTools render profiling.
 
 ## Interpreting Results
 
@@ -125,7 +78,7 @@ Only propose callback or dependency-array changes when the profiler or a reprodu
 
 ## Common Pitfalls
 
-- **Using one build type for every question**: Use `agent-device react-devtools` in development to identify render causes, commit patterns, and expensive components. Validate timing-sensitive FPS/CPU improvements in production or release-like builds.
+- **Using one build type for every question**: Use the DevTools Profiler in development to identify render causes, commit patterns, and expensive components. Validate timing-sensitive FPS/CPU improvements in production or release-like builds.
 - **Not using production builds**: Some issues only appear with minified code
 - **Ignoring "Why did this render?"**: This tells you exactly what to fix
 - **Using component tree depth or count as the main baseline**: These are secondary context, not the core performance signal

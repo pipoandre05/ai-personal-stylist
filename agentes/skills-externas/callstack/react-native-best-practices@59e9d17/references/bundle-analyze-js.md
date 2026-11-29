@@ -31,7 +31,7 @@ EXPO_UNSTABLE_ATLAS=true npx expo export --platform ios && npx expo-atlas
 - Investigating startup time issues
 - Before/after optimization comparison
 
-> **Note**: This skill involves visual treemap output (source-map-explorer, Expo Atlas). When regression checks include device flows, use `agent-device` for app evidence; install it through the environment's approved/trusted path or ask the user if verification needs it and it is missing. Treemap analysis itself may still require exported reports, browser screenshots, or human review. Record the largest modules and before/after bundle sizes in text when asking an agent to reason about them.
+> **Note**: This skill involves visual treemap output (source-map-explorer, Expo Atlas). Adaptacion local: la CLI externa de dispositivos que citaba el original no esta instalada ni se usa en este equipo; la evidencia en dispositivo se reune con el simulador y las herramientas nativas, o se propone a Felipe. Treemap analysis itself may still require exported reports, browser screenshots, or human review. Record the largest modules and before/after bundle sizes in text when asking an agent to reason about them.
 
 ## Understanding Hermes Bytecode
 

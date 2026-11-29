@@ -19,10 +19,10 @@
 ## Installation
 
 ```bash
-npm install react-native-wgpu@^0.4.1 three@0.172.0 @react-three/fiber@^9.4.0 wgpu-matrix@^3.0.2 @types/three@0.172.0 --legacy-peer-deps
+npm install react-native-wgpu@0.4.1 three@0.172.0 @react-three/fiber@9.4.0 wgpu-matrix@3.0.2 @types/three@0.172.0
 ```
 
-**Note:** `--legacy-peer-deps` may be required due to peer dependency conflicts with canary Expo versions.
+**Nota (adaptacion local):** versiones exactas, sin `--legacy-peer-deps`. Si `npm install` falla con ERESOLVE, no forzar: proponer a Felipe el conflicto y las versiones (el original forzaba `--legacy-peer-deps` por versiones canary de Expo, que este equipo no usa).
 
 ## Metro Configuration
 
@@ -486,21 +486,17 @@ await state.gl.init();
 
 **Problem:** npm install fails with ERESOLVE
 
-**Solution:** Use `--legacy-peer-deps`:
-
-```bash
-npm install <packages> --legacy-peer-deps
-```
+**Solution:** no forzar con `--legacy-peer-deps`. Leer el conflicto que reporta npm y proponer a Felipe las versiones compatibles con el SDK 58.
 
 ## Building
 
 WebGPU requires a custom build:
 
 ```bash
-npx --yes @expo/agent-cli@latest dev --ios --dev-client --detach --wait-ready
+npx @expo/agent-cli@1.0.36 dev --ios --dev-client --detach --wait-ready
 ```
 
-`dev` runs prebuild and the native build when the project needs them. If this machine cannot build, `dev` only describes an EAS build, and runs one only with `--eas`. Run `npx --yes @expo/agent-cli@latest dev --ios --dev-client --plan` first, with no dev server running, to see what it will do.
+`dev` runs prebuild and the native build when the project needs them. If this machine cannot build, `dev` only describes an EAS build, and runs one only with `--eas`. Run `npx @expo/agent-cli@1.0.36 dev --ios --dev-client --plan` first, with no dev server running, to see what it will do.
 
 **Note:** WebGPU does NOT work in Expo Go.
 

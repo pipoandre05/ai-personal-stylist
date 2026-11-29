@@ -45,8 +45,10 @@ const handler = () => doSomething();
 Before enabling the compiler, verify your project is compatible:
 
 ```bash
-npx react-compiler-healthcheck@latest
+npx react-compiler-healthcheck@1.0.0
 ```
+
+Adaptacion local: es un paquete externo que se descarga y ejecuta: proponer a Felipe correrlo, no ejecutarlo por cuenta propia.
 
 This checks if your app follows the Rules of React and identifies potential issues.
 
@@ -58,10 +60,10 @@ Use Expo's SDK-specific path:
 
 ```bash
 # SDK 54 and later: Babel is auto-configured
-npx expo install babel-plugin-react-compiler@beta
+npx expo install babel-plugin-react-compiler@1.0.0
 
 # SDK 53: install runtime too
-npx expo install babel-plugin-react-compiler@beta react-compiler-runtime@beta
+npx expo install babel-plugin-react-compiler@1.0.0 react-compiler-runtime@1.0.0
 ```
 
 Then enable the experiment in app config:
@@ -79,13 +81,13 @@ Then enable the experiment in app config:
 #### React Native without Expo
 
 ```bash
-npm install -D babel-plugin-react-compiler@latest
+npm install -D babel-plugin-react-compiler@1.0.0
 ```
 
 For React 17 or 18 targets, also install the compiler runtime:
 
 ```bash
-npm install react-compiler-runtime@latest
+npm install react-compiler-runtime@1.0.0
 ```
 
 Prefer the setup path documented for the app's exact Expo SDK, React Native, and React versions.
@@ -118,7 +120,7 @@ Use the React Hooks/Compiler lint rules that match the app's React version. For 
 
 ### Step 5: Verify Optimizations
 
-Verify with `agent-device react-devtools` before/after render measurements. For release-build verification, connect [`@callstack/inspector`](https://github.com/callstackincubator/inspector#inspector) first so React DevTools can attach. Some visual DevTools versions show compiler memoization badges, but profiler evidence is the stable signal.
+Verify with the React Native DevTools Profiler before/after render measurements. For release-build verification, connect [`@callstack/inspector`](https://github.com/callstackincubator/inspector#inspector) first so React DevTools can attach. Some visual DevTools versions show compiler memoization badges, but profiler evidence is the stable signal.
 
 ## Incremental Adoption
 
@@ -253,7 +255,7 @@ Expect the largest wins in components that currently rely on manual memoization 
 - **Not fixing ESLint errors first**: When ESLint reports an error, the compiler skips that component—this is safe but means you miss optimization
 - **Expecting it to fix bad patterns**: Compiler optimizes good code, doesn't fix bad code
 - **Forgetting shallow comparison**: Like `memo`, compiler uses shallow comparison for objects/arrays
-- **Not running healthcheck**: Always run `npx react-compiler-healthcheck@latest` before enabling
+- **Not running healthcheck**: Proponer a Felipe correr `npx react-compiler-healthcheck@1.0.0` antes de habilitarlo
 
 ## Related Skills
 

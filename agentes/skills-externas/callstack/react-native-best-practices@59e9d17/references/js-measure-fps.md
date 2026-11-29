@@ -31,7 +31,7 @@ flashlight measure
 - React Native app running on device/simulator
 - For Flashlight: Android device (iOS not supported)
 
-> **Note**: This skill involves visual output (FPS graphs, performance overlays). Use `agent-device` for runnable scenario evidence; install it through the environment's approved/trusted path or ask the user if verification needs it and it is missing. FPS graph interpretation may still require exported reports or human review. Record concrete FPS ranges, dropped-frame counts, device tier, and build type in text when asking an agent to reason about them.
+> **Note**: This skill involves visual output (FPS graphs, performance overlays). Adaptacion local: la CLI externa de dispositivos que citaba el original no esta instalada ni se usa en este equipo; la evidencia en dispositivo se reune con el simulador y las herramientas nativas, o se propone a Felipe. FPS graph interpretation may still require exported reports or human review. Record concrete FPS ranges, dropped-frame counts, device tier, and build type in text when asking an agent to reason about them.
 
 ## Step-by-Step Instructions
 

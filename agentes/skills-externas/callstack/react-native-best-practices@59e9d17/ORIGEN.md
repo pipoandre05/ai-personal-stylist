@@ -1,0 +1,31 @@
+# ORIGEN — react-native-best-practices
+
+- Repositorio: https://github.com/callstackincubator/agent-skills
+- Commit: `59e9d17446a248b21d86f078fcd0bd2d36db1ca4` (carpeta `skills/react-native-best-practices`)
+- Fecha de la copia: 2026-11-28
+- Informe de auditoria: `audit/audit-skill-react-native-best-practices.md`
+- Veredicto: SOSPECHOSA
+- Para quien: bots: Constructor Movil y Revisor
+
+## Cambios respecto al original
+
+1. Quitado `POWER.md` (formato Kiro, no lo usa Claude Code; repetia las instrucciones de la CLI externa).
+2. Quitadas todas las referencias a la CLI externa de dispositivos del original (SKILL.md y 9 archivos de `references/`): `js-profile-react.md` se reescribio para perfilar con React Native DevTools (Profiler); las notas "Use ... for evidence; install it ..." pasan a una nota de adaptacion local.
+3. SKILL.md, Security Notes: agregada la regla local de no instalar CLIs ni ejecutar `npx` de herramientas externas sin version fijada y aprobacion de Felipe.
+4. `js-react-compiler.md`: `npx react-compiler-healthcheck@latest` pasa a `@1.0.0` y "Always run" pasa a "Proponer a Felipe correrlo"; `babel-plugin-react-compiler@latest/@beta` pasa a `@1.0.0`; `react-compiler-runtime@latest/@beta` pasa a `@1.0.0`.
+5. `native-turbo-modules.md`: `npx create-react-native-library@latest` (x3) pasa a `@0.64.0`.
+6. `js-profile-react.md`: `npm install @callstack/inspector` y `npx inspector start` pasan a `@0.1.1`, solo con aprobacion de Felipe.
+
+## Versiones fijadas
+
+- react-compiler-healthcheck 1.0.0
+- create-react-native-library 0.64.0
+- babel-plugin-react-compiler 1.0.0
+- react-compiler-runtime 1.0.0
+- @callstack/inspector 0.1.1
+
+El original queda visible en el commit `chore(skills): copia original de skills de expo y callstack fijadas`; el diff de la adaptacion es el commit siguiente.
+
+## Volver a auditar
+
+Volver a auditar si cambia el sha fijado. No se instalan plugins ni marketplaces: solo esta carpeta.

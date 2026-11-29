@@ -51,7 +51,7 @@ Some older native modules may not support the New Architecture. Check:
 React Native Reanimated requires `react-native-worklets` in SDK 54+:
 
 ```bash
-npx --yes @expo/agent-cli@latest install react-native-worklets
+npx @expo/agent-cli@1.0.36 install react-native-worklets
 ```
 
 ### Layout Animations
@@ -69,11 +69,11 @@ import { Platform } from "react-native";
 const isNewArch = global._IS_FABRIC !== undefined;
 ```
 
-Verify from the command line if the currently running app uses the New Architecture: `bunx xcobra expo eval "_IS_FABRIC"` -> `true`
+Verificar desde la linea de comandos si la app en ejecucion usa la New Architecture: proponer a Felipe una herramienta fijada (el original usaba `bunx xcobra` sin version, quitado). En el simulador, abrir el menu de desarrollo y revisar la informacion de la app.
 
 ## Troubleshooting
 
-1. **Clear caches** — `npx --yes @expo/agent-cli@latest start --clear`
-2. **Clean prebuild** — `npx --yes @expo/agent-cli@latest prebuild --clean`
+1. **Clear caches** — `npx @expo/agent-cli@1.0.36 start --clear`
+2. **Clean prebuild** — `npx @expo/agent-cli@1.0.36 prebuild --clean`
 3. **Check native modules** — Ensure all dependencies support New Architecture
 4. **Review console warnings** — Legacy modules log compatibility warnings

@@ -4,6 +4,8 @@ description: Migrate an existing web React app to a native iOS/Android app with 
 license: MIT
 ---
 
+> **Solo sesion integradora. Nunca a un bot.** Copia adaptada: sin instalaciones globales, sin autolanzamiento de `/goal`, sin loop desatendido. Ver ORIGEN.md.
+
 # Web to Native
 
 A web React app does not *convert* to native — there is no transpiler. It **migrates**, screen by screen, the way a strangler fig grows around a tree and slowly replaces it: stand up a native shell, run the whole web UI inside it on day one, then strangle each screen into native in priority order. This skill is the spine that orders the work; each step hands off to an existing Expo skill rather than re-explaining it. It operationalizes Expo's [From Web to Native with React](https://expo.dev/blog/from-web-to-native-with-react) — read that for the why.
@@ -27,9 +29,9 @@ flowchart TD
 - **Verify by running, not compiling.** A clean build proves nothing (a blank webview compiles fine). Run each screen — but judge *content and behavior* against the web original, not pixels (a nativized screen should look more native, not identical).
 - **Orchestrate, don't reinvent.** Each step routes into an existing skill. The value here is the *order* and the *gotchas* — the idiom-by-idiom mappings live in [`./references/false-friends.md`](./references/false-friends.md).
 
-## Run it as a loop (recommended)
+## Run it as a loop (solo con aprobacion de Felipe)
 
-The migration is a long repeat-until-done loop, so the first move is to **write the goal objective and launch it** — not to grind screens by hand. Fill the objective in [`./references/run-as-goal.md`](./references/run-as-goal.md) for this app and present it; it **re-reads this skill every iteration**, so each `/goal` turn reloads the playbook + worklist and drives the next screen (it even self-bootstraps the assess step). Then run `/goal` with it — or, if the harness can't loop, write it to `migration-goal.md` and have the user launch it. The steps below are what each iteration does; run them by hand only if you're not looping.
+Adaptacion local: el original lanzaba un loop `/goal` desatendido que se relanza solo. Aqui **no se lanza ningun loop por cuenta propia**. Si Felipe aprueba explicitamente un loop, llenar el objetivo de [`./references/run-as-goal.md`](./references/run-as-goal.md) para esta app, escribirlo en `migration-goal.md` y que Felipe lo lance. Por defecto, trabajar una pantalla por iteracion con Felipe a la vista. Los pasos de abajo son lo que hace cada iteracion.
 
 ## The migration
 
@@ -71,7 +73,7 @@ A green `expo export` proves a screen *bundles*, not that it *renders* — a scr
 - **Web original** — capture it with **`agent-browser`** (vercel-labs CLI): `open` the route, `snapshot --json` the accessibility tree, `screenshot`.
 - **Native** — drive the simulator with **`argent`**: `describe` / `debugger-component-tree` for structure, `flow` to replay the check each pass.
 
-Pass on parity of **content and behavior** — not pixels: a nativized screen should look *more* native than the web, never identical (the DOM-shell stage is the exception — there it *is* the web UI, so it should match). Feel is part of native and can't be screenshotted — for screens with transitions or gestures, capture a short recording, not just a still (see `native-patterns.md` → Feel). This loop is **opinionated about its tooling**: if `agent-browser` or `argent` isn't installed, ask the user and install it before proceeding — don't fall back to manual screenshots. Full recipe and setup in [`./references/verify-on-device.md`](./references/verify-on-device.md).
+Pass on parity of **content and behavior** — not pixels: a nativized screen should look *more* native than the web, never identical (the DOM-shell stage is the exception — there it *is* the web UI, so it should match). Feel is part of native and can't be screenshotted — for screens with transitions or gestures, capture a short recording, not just a still (see `native-patterns.md` → Feel). Adaptacion local: usar las herramientas ya aprobadas del proyecto (el Browser pane o Playwright para la web; el simulador de iOS para lo nativo). `agent-browser` y `argent` son opcionales y solo si Felipe las instala; no se instalan globalmente ni se descarga Chrome sin su aprobacion. Si no hay herramienta, verificar con capturas manuales y decirlo. Full recipe and setup in [`./references/verify-on-device.md`](./references/verify-on-device.md).
 
 ## References
 
@@ -80,7 +82,3 @@ Pass on parity of **content and behavior** — not pixels: a nativized screen sh
 - [`./references/verify-on-device.md`](./references/verify-on-device.md) — the two-agent parity recipe: drive the web app (browser agent) and the native app (argent), open the same route, compare.
 - [`./references/run-as-goal.md`](./references/run-as-goal.md) — a ready-shaped, migration-specific goal objective for driving step 4 unattended (re-reads this skill each iteration).
 - [Expo — From Web to Native with React](https://expo.dev/blog/from-web-to-native-with-react) — the canonical guide this skill operationalizes.
-
-## Submitting Feedback
-If this skill has an error, or misleading or outdated information, tell the user and offer to report it to Expo. A report is optional, and the user decides. Do not send a report before the user agrees.
-The `feedback` command of the agent CLI sends a report. Its `--help` lists the categories (`skills` with the subject "expo-web-to-native", `agent-cli` for a problem with the agent CLI, `evals` when an agent repeatedly fails at an Expo task) and the data that a report sends. Show the user the message, and tell the user that the report also carries project and environment details. If you cannot ask the user, put the command with your message in your final summary, so the user can send it. Do not include secrets or personal data.

@@ -16,12 +16,12 @@ license: MIT
 
 ## Beta/Preview Releases
 
-Beta versions use `.preview` suffix (e.g., `55.0.0-preview.2`), published under `@next` tag.
+Las versiones beta usan el sufijo `.preview` (p. ej. `55.0.0-preview.2`). Este equipo no instala betas: el SDK fijado es el 58.
 
 Check if latest is beta: https://exp.host/--/api/v2/versions (look for `-preview` in `expoVersion`)
 
 ```bash
-npx --yes @expo/agent-cli@latest install expo@next --fix  # install beta
+npx @expo/agent-cli@1.0.36 install expo@58.1.0 --fix  # SDK fijado del equipo (58); no se instalan betas sin aprobacion de Felipe
 ```
 
 ## Step-by-Step Upgrade Process
@@ -31,18 +31,18 @@ npx --yes @expo/agent-cli@latest install expo@next --fix  # install beta
 1. Upgrade Expo and dependencies
 
 ```bash
-npx --yes @expo/agent-cli@latest install expo@latest
-npx --yes @expo/agent-cli@latest install --fix
+npx @expo/agent-cli@1.0.36 install expo@58.1.0   # SDK objetivo aprobado; cambiarlo solo con Felipe
+npx @expo/agent-cli@1.0.36 install --fix
 ```
 
-2. Run diagnostics: `npx --yes @expo/agent-cli@latest doctor`
+2. Run diagnostics: `npx @expo/agent-cli@1.0.36 doctor`
 
 3. Clear caches and reinstall
 
 ```bash
-npx --yes @expo/agent-cli@latest export -p ios --clear
+npx @expo/agent-cli@1.0.36 export -p ios --clear
 rm -rf node_modules .expo
-watchman watch-del-all
+watchman watch-del "$PWD"   # solo este proyecto; nunca watch-del-all (es global)
 ```
 
 ## Breaking Changes Checklist
@@ -60,7 +60,8 @@ watchman watch-del-all
 If upgrading requires native changes:
 
 ```bash
-npx --yes @expo/agent-cli@latest prebuild --clean
+# requiere aprobacion explicita de Felipe antes de correrlo (borra y regenera ios/ y android/)
+npx @expo/agent-cli@1.0.36 prebuild --clean
 ```
 
 This regenerates the `ios` and `android` directories. Ensure the project is not a bare workflow app before running this command.
@@ -70,19 +71,19 @@ This regenerates the `ios` and `android` directories. Ensure the project is not 
 These steps only apply when `ios/` and/or `android/` directories exist in the project:
 
 - Clear the cocoapods cache for iOS: `cd ios && pod install --repo-update`
-- Clear derived data for Xcode: `npx --yes @expo/agent-cli@latest run:ios --no-build-cache`
+- Clear derived data for Xcode: `npx @expo/agent-cli@1.0.36 run:ios --no-build-cache`
 - Clear the Gradle cache for Android: `cd android && ./gradlew clean`
 
 ## Housekeeping
 
 - Review release notes for the target SDK version at https://expo.dev/changelog
-- Update versioned docs links in agent instruction files (`AGENTS.md`). The default template links to `https://docs.expo.dev/versions/v<version>/`. Search for `docs.expo.dev/versions/` and bump each link to the new SDK version.
+- Update versioned docs links in agent instruction files (`AGENTS.md`); muestra el diff a Felipe antes de editar `AGENTS.md` o `CLAUDE.md`. The default template links to `https://docs.expo.dev/versions/v<version>/`. Search for `docs.expo.dev/versions/` and bump each link to the new SDK version.
 - If using Expo SDK 54 or later, ensure react-native-worklets is installed — this is required for react-native-reanimated to work.
 - Enable React Compiler in SDK 54+ by adding `"experiments": { "reactCompiler": true }` to app.json — it's stable and recommended
 - Delete sdkVersion from `app.json` to let Expo manage it automatically
 - Review formerly implicit packages such as `@babel/core`, `babel-preset-expo`, and `expo-constants` individually instead of removing them wholesale. Keep any package that an installed dependency declares as a required peer.
 - Keep `expo-constants` as a direct dependency whenever `expo-router` is installed. Expo Router imports it and declares it as a required peer; relying on a transitive copy can break native autolinking outside Expo Go.
-- After removing any dependency, immediately run `npx --yes @expo/agent-cli@latest doctor` and restore anything it reports as a missing required peer.
+- After removing any dependency, immediately run `npx @expo/agent-cli@1.0.36 doctor` and restore anything it reports as a missing required peer.
 - If the babel.config.js only contains 'babel-preset-expo', delete the file
 - If the metro.config.js only contains expo defaults, delete the file
 
@@ -139,7 +140,3 @@ Do not guide users to opt in to or out of Hermes V1. Changing the Hermes version
 ## New Architecture
 
 The new architecture is enabled by default, the app.json field `"newArchEnabled": true` is no longer needed as it's the default. Expo Go only supports the new architecture as of SDK +53.
-
-## Submitting Feedback
-If this skill has an error, or misleading or outdated information, tell the user and offer to report it to Expo. A report is optional, and the user decides. Do not send a report before the user agrees.
-The `feedback` command of the agent CLI sends a report. Its `--help` lists the categories (`skills` with the subject "expo-upgrade", `agent-cli` for a problem with the agent CLI, `evals` when an agent repeatedly fails at an Expo task) and the data that a report sends. Show the user the message, and tell the user that the report also carries project and environment details. If you cannot ask the user, put the command with your message in your final summary, so the user can send it. Do not include secrets or personal data.

@@ -53,17 +53,18 @@ Key settings:
 
 ## Building for TestFlight
 
-Build iOS dev client and submit to TestFlight in one command:
+Build the iOS dev client in the cloud (no se envia nada a App Store Connect por defecto):
 
 ```bash
-npx --yes eas-cli@latest build -p ios --profile development --submit
+npx eas-cli@27.11.0 build -p ios --profile development
 ```
+
+Subir el build a TestFlight (`--submit`) envia a App Store Connect: pedir aprobacion explicita de Felipe antes, y solo entonces agregar `--submit` al comando.
 
 This will:
 
 1. Build the development client in the cloud
-2. Automatically submit to App Store Connect
-3. Send you an email when the build is ready in TestFlight
+2. Send you an email when the build is ready
 
 After receiving the TestFlight email:
 
@@ -77,10 +78,10 @@ Build a development client on your machine:
 
 ```bash
 # iOS (requires Xcode)
-npx --yes eas-cli@latest build -p ios --profile development --local
+npx eas-cli@27.11.0 build -p ios --profile development --local
 
 # Android
-npx --yes eas-cli@latest build -p android --profile development --local
+npx eas-cli@27.11.0 build -p android --profile development --local
 ```
 
 Local builds output:
@@ -115,23 +116,23 @@ adb install build.apk
 
 ```bash
 # iOS only
-npx --yes eas-cli@latest build -p ios --profile development
+npx eas-cli@27.11.0 build -p ios --profile development
 
 # Android only
-npx --yes eas-cli@latest build -p android --profile development
+npx eas-cli@27.11.0 build -p android --profile development
 
 # Both platforms
-npx --yes eas-cli@latest build --profile development
+npx eas-cli@27.11.0 build --profile development
 ```
 
 ## Checking Build Status
 
 ```bash
 # List recent builds
-npx --yes eas-cli@latest build:list
+npx eas-cli@27.11.0 build:list
 
 # View build details
-npx --yes eas-cli@latest build:view
+npx eas-cli@27.11.0 build:view
 ```
 
 ## Using the Dev Client
@@ -146,38 +147,34 @@ Connect to local development:
 
 ```bash
 # Simulator or emulator: start the dev server and open the dev client (or --android; add --device <serial> for an Android phone)
-npx --yes @expo/agent-cli@latest dev --ios --dev-client --detach --wait-ready
+npx @expo/agent-cli@1.0.36 dev --ios --dev-client --detach --wait-ready
 
 # Physical iPhone: start the dev server, then scan the QR code with the dev client
-npx --yes @expo/agent-cli@latest start --dev-client
+npx @expo/agent-cli@1.0.36 start --dev-client
 ```
 
 If no dev client is installed, `dev` builds one on this machine. If this machine cannot build, `dev` only describes an EAS build. It runs one only with `--eas`, which uses EAS credits. Run `dev --ios --dev-client --plan` first, with no dev server running, to see what it will do.
 
-To open a route in the running dev client, run `npx --yes @expo/agent-cli@latest navigate /<route>`.
+To open a route in the running dev client, run `npx @expo/agent-cli@1.0.36 navigate /<route>`.
 
 When you launch the dev client yourself to screenshot or drive it, skip the onboarding sheet, the dev menu at launch, and the Tools button. On SDK 58+, Expo CLI does this for launches it starts from a non-interactive shell, and `navigate` adds the flags to the URL it opens. Use `navigate` in place of a URL you build yourself. On SDK 57 and earlier, launch the iOS app with the `-EXDevMenu*` launch arguments, and on Android open `<scheme>://expo-development-client/?url=<encoded dev server URL>&disableOnboarding=1&disableFab=1&disableAutoLaunch=1`. See `../expo-overview/references/launch-without-dev-menu.md` for the exact commands.
 
 ## Troubleshooting
 
-**Build fails with signing errors:**
+**Build fails with signing errors:** (solo con aprobacion de Felipe: `eas credentials` toca las credenciales de firma)
 
 ```bash
-npx --yes eas-cli@latest credentials
+npx eas-cli@27.11.0 credentials
 ```
 
 **Clear build cache:**
 
 ```bash
-npx --yes eas-cli@latest build -p ios --profile development --clear-cache
+npx eas-cli@27.11.0 build -p ios --profile development --clear-cache
 ```
 
 **Check EAS CLI version:**
 
 ```bash
-npx --yes eas-cli@latest --version
+npx eas-cli@27.11.0 --version
 ```
-
-## Submitting Feedback
-If this skill has an error, or misleading or outdated information, tell the user and offer to report it to Expo. A report is optional, and the user decides. Do not send a report before the user agrees.
-The `feedback` command of the agent CLI sends a report. Its `--help` lists the categories (`skills` with the subject "expo-dev-client", `agent-cli` for a problem with the agent CLI, `evals` when an agent repeatedly fails at an Expo task) and the data that a report sends. Show the user the message, and tell the user that the report also carries project and environment details. If you cannot ask the user, put the command with your message in your final summary, so the user can send it. Do not include secrets or personal data.

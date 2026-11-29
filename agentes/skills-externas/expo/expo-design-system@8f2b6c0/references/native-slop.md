@@ -39,25 +39,25 @@ Same shell-variable convention as `audit.md` (set `$SRC` and `$THEME` first, run
 ```bash
 # --- review-each ---
 # Touchable* anywhere → #13 The Squish Reflex (Pressable only)
-grep -rn 'TouchableOpacity\|TouchableHighlight\|TouchableWithoutFeedback' $SRC --include='*.tsx'
+rg -n 'TouchableOpacity|TouchableHighlight|TouchableWithoutFeedback' $SRC -g '*.tsx'
 
 # fontFamily outside the theme → #6 Inter Everywhere (may reference a valid brand token)
-grep -rn 'fontFamily:' $SRC --include='*.tsx' | grep -v "^$THEME/"
+rg -n 'fontFamily:' $SRC -g '*.tsx' | grep -v "^$THEME/"
 
 # RN <Modal> for picking/composing → #1 The Web Modal
-grep -rn '<Modal' $SRC --include='*.tsx'
+rg -n '<Modal' $SRC -g '*.tsx'
 
 # Alert.alert → #10 alert() Confirmation
-grep -rn 'Alert\.alert' $SRC --include='*.tsx'
+rg -n 'Alert\.alert' $SRC -g '*.tsx'
 
 # Gradient blocks in screens → #4 The Purple-Gradient Hero
-grep -rn 'LinearGradient\|experimental_backgroundImage' $SRC --include='*.tsx'
+rg -n 'LinearGradient|experimental_backgroundImage' $SRC -g '*.tsx'
 
 # Rebuilt navigation chrome → #11 The Hand-Rolled Header
-grep -rn 'headerShown:\s*false' $SRC --include='*.tsx'
+rg -n 'headerShown:\s*false' $SRC -g '*.tsx'
 
 # Custom tab bar chrome → #5 The Floating Pill Tab Bar
-grep -rn 'tabBarStyle' $SRC --include='*.tsx'
+rg -n 'tabBarStyle' $SRC -g '*.tsx'
 
 # --- advisory ---
 # Emoji as UI glyphs → #3 Emoji Iconography (content strings may contain emoji; glyph-as-icon is the tell)

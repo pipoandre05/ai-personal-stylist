@@ -45,7 +45,7 @@ Build performant Turbo Modules using modern languages and background threading.
 - React Native Builder Bob for scaffolding
 
 ```bash
-npx create-react-native-library@latest my-library
+npx create-react-native-library@0.64.0 my-library
 ```
 
 ## Step-by-Step Instructions
@@ -53,7 +53,7 @@ npx create-react-native-library@latest my-library
 ### 1. Scaffold with Builder Bob
 
 ```bash
-npx create-react-native-library@latest awesome-library
+npx create-react-native-library@0.64.0 awesome-library
 # Follow prompts: choose Turbo Module, select languages
 ```
 
@@ -66,7 +66,7 @@ Creates ready-to-publish library with:
 For local modules:
 
 ```bash
-npx create-react-native-library@latest awesome-library --local
+npx create-react-native-library@0.64.0 awesome-library --local
 ```
 
 ### 2. Run on Background Thread (iOS)

@@ -24,11 +24,21 @@ CHECKOUT="$BASE/ai-personal-stylist"
 TORRE="$BASE/ai-personal-stylist-torre"
 LINEA="$BASE/ai-personal-stylist-linea-1"
 PRENDIE_SKILLS="$BASE/prendie-torre/.claude/skills"
+SKILLS_EXTERNAS_REL="agentes/skills-externas"   # copias fijadas y adaptadas de Expo y Callstack (se leen de la Torre)
 URL=$(git -C "$CHECKOUT" remote get-url origin 2>/dev/null) || { echo "NO HECHO: no leo el origin de $CHECKOUT" >&2; exit 3; }
 
 # skills por origen (los bots las ven sin prefijo: brainstorming, no superpowers:brainstorming)
 SKILLS_DISENO="frontend-design ui-ux-pro-max impeccable emil-design-eng stageshow design-critique accessibility-review ux-copy design-handoff"
 SKILLS_PRENDIE="brainstorming writing-plans subagent-driven-development dispatching-parallel-agents test-driven-development requesting-code-review receiving-code-review verification-before-completion systematic-debugging finishing-a-development-branch testing-strategy agent-security write-spec sprint-planning"
+
+# skills móviles (Expo y Callstack): las ven los bots. Las de integradora NUNCA van a un bot.
+SKILLS_MOVIL="expo-router expo-design-system expo-animation expo-project-structure expo-data-fetching expo-native-ui react-native-testing react-native-best-practices"
+SKILLS_SOLO_INTEGRADORA="expo-web-to-native expo-dev-client expo-upgrade"
+for _i in $SKILLS_SOLO_INTEGRADORA; do
+  for _m in $SKILLS_MOVIL; do
+    [ "$_i" = "$_m" ] && { echo "NO HECHO: $_i es solo de la sesión integradora y no puede estar en SKILLS_MOVIL (nunca a un bot)" >&2; exit 3; }
+  done
+done
 
 hacer() { if [ "$ENSAYO" -eq 1 ]; then echo "ENSAYO: $*"; else "$@"; fi; }
 paso()  { echo; echo "== $*"; }
@@ -76,18 +86,53 @@ done
 hacer touch "$TORRE/.equipo-mausbot" "$LINEA/.equipo-mausbot"
 
 paso "4. Skills en .claude/skills/ de las dos carpetas"
-copiar_skill() { # copiar_skill <origen> <nombre>
-  local o="$1/$2" d
+copiar_skill() { # copiar_skill <origen> <carpeta> [<nombre destino>]  (destino por defecto: la carpeta)
+  local o="$1/$2" dest="${3:-$2}" d
   [ -d "$o" ] || { aviso "no encuentro la skill $2 en $1"; return; }
   for d in "$TORRE" "$LINEA"; do
     hacer mkdir -p "$d/.claude/skills"
-    hacer rsync -a --copy-links --delete --exclude __pycache__ "$o/" "$d/.claude/skills/$2/"
+    hacer rsync -a --copy-links --delete --exclude __pycache__ "$o/" "$d/.claude/skills/$dest/"
   done
 }
 for s in $SKILLS_DISENO; do copiar_skill "$CHECKOUT/.claude/skills" "$s"; done
 for s in $SKILLS_PRENDIE; do copiar_skill "$PRENDIE_SKILLS" "$s"; done
 copiar_skill "$TORRE/agentes" "torre"
 copiar_skill "$TORRE/agentes/skills" "estilo-equipo"
+
+# ruta_skill_externa <skill> → deja en RUTA_EXT la carpeta $TORRE/agentes/skills-externas/*/<skill>@* (exactamente
+# una; si no hay o hay más de una, avisa y deja RUTA_EXT vacía). Se resuelve al correr, desde el clon de la Torre.
+ruta_skill_externa() {
+  local skill="$1" r n=0 hallada=""
+  RUTA_EXT=""
+  for r in "$TORRE/$SKILLS_EXTERNAS_REL"/*/"$skill"@*; do
+    [ -d "$r" ] || continue
+    n=$((n + 1)); hallada="$r"
+  done
+  if [ "$n" -eq 1 ]; then RUTA_EXT="$hallada"
+  elif [ "$n" -eq 0 ]; then aviso "no encuentro la skill externa $skill en $TORRE/$SKILLS_EXTERNAS_REL (¿la Torre ya trae el PR del equipo móvil?)"
+  else aviso "hay $n carpetas para la skill externa $skill en $TORRE/$SKILLS_EXTERNAS_REL: debe haber exactamente una"; fi
+}
+for s in $SKILLS_MOVIL; do
+  [ "$ENSAYO" -eq 1 ] && echo "ENSAYO: skill móvil $s → .claude/skills/$s (Torre y línea 1)"
+  ruta_skill_externa "$s"
+  [ -n "$RUTA_EXT" ] && copiar_skill "$(dirname "$RUTA_EXT")" "$(basename "$RUTA_EXT")" "$s"
+done
+
+# ui-ux-pro-max dice que React Native es "this project's only tech stack": se corrige SOLO en las copias
+# que se acaban de escribir (nunca en la fuente de .claude/skills del checkout).
+if [ "$ENSAYO" -eq 1 ]; then
+  echo "ENSAYO: corregería en las copias de ui-ux-pro-max la línea \"React Native (this project's only tech stack)\""
+else
+  for d in "$TORRE" "$LINEA"; do
+    [ -d "$d/.claude/skills/ui-ux-pro-max" ] || continue
+    find "$d/.claude/skills/ui-ux-pro-max" -type f -name '*.md' | while IFS= read -r f; do
+      if grep -qF "React Native (this project's only tech stack)" "$f"; then
+        sed "s|React Native (this project's only tech stack)|React Native (la app nativa, \`mobile/\`) y Next.js (la PWA, \`web/\`)|" "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+        echo "corregido ui-ux-pro-max: ${f#$d/}"
+      fi
+    done
+  done
+fi
 
 paso "5. web/.env.local de la línea (mínimo, sin clave de Anthropic)"
 ORIGEN_ENV="$CHECKOUT/web/.env.local"; DEST_ENV="$LINEA/web/.env.local"

@@ -27,10 +27,10 @@ Run from the repo root. Each hit outside the theme directory is a candidate for 
 
 ```bash
 # Hardcoded hex colors outside the theme
-grep -rEn '#[0-9a-fA-F]{3,8}\b' $SRC --include='*.tsx' --include='*.ts' | grep -v "^$THEME/"
+rg -n '#[0-9a-fA-F]{3,8}\b' $SRC -g '*.tsx' -g '*.ts' | grep -v "^$THEME/"
 
 # Raw fontSize (should come from the type ramp / ThemedText)
-grep -rn 'fontSize:' $SRC --include='*.tsx' | grep -v "^$THEME/"
+rg -n 'fontSize:' $SRC -g '*.tsx' | grep -v "^$THEME/"
 
 # Spacing values outside the named steps of the scale.
 # The whitelist is the project's actual scale (here: the example scale from
@@ -38,20 +38,20 @@ grep -rn 'fontSize:' $SRC --include='*.tsx' | grep -v "^$THEME/"
 # that are not named steps (12, 20, 40, ...) are flagged on purpose: the rule
 # is "use the nearest step". If one keeps recurring, the fix is to add it to
 # the scale and to this whitelist, not to ignore the hits.
-grep -rEn '(padding|margin|gap)[A-Za-z]*:\s*[0-9]+' $SRC --include='*.tsx' \
+rg -n '(padding|margin|gap)[A-Za-z]*:\s*[0-9]+' $SRC -g '*.tsx' \
   | grep -vE ':\s*(0|4|8|16|24|32|48)\b' | grep -v "^$THEME/"
 
 # Raw borderRadius (should use radius tokens)
-grep -rn 'borderRadius:' $SRC --include='*.tsx' | grep -v "^$THEME/"
+rg -n 'borderRadius:' $SRC -g '*.tsx' | grep -v "^$THEME/"
 
 # Legacy shadows (banned by expo-native-ui - must be boxShadow)
-grep -rEn 'shadow(Color|Offset|Opacity|Radius)|elevation:' $SRC --include='*.tsx'
+rg -n 'shadow(Color|Offset|Opacity|Radius)|elevation:' $SRC -g '*.tsx'
 
 # Multiple theme entry points (there must be exactly one)
 ls src/theme.ts src/theme/index.ts theme.ts theme/index.ts constants/theme.ts 2>/dev/null
 
 # Candidate files with custom tappables but no explicit accessibility role/label (inspect each control; text or forwarded props may supply labels)
-grep -rln '<Pressable' $SRC --include='*.tsx' | xargs grep -LE 'accessibility(Role|Label)'
+rg -l '<Pressable' $SRC -g '*.tsx' | xargs rg --files-without-match 'accessibility(Role|Label)'
 ```
 
 Then run the candidate checks in `native-slop.md`. Inspect the rendered result: token checks alone cannot establish readable dark mode, spacing hierarchy, or appropriate shadows.
@@ -59,7 +59,7 @@ Then run the candidate checks in `native-slop.md`. Inspect the rendered result: 
 For a Tailwind project, also check for values that bypass `global.css` variables: arbitrary-value classes like `p-[13px]` or `text-[#5B21B6]`.
 
 ```bash
-grep -rEn 'className="[^"]*\[[^"]*\]' $SRC --include='*.tsx'
+rg -n 'className="[^"]*\[[^"]*\]' $SRC -g '*.tsx'
 ```
 
 ## 2. Scoring
