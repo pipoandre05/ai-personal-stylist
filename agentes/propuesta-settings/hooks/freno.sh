@@ -33,10 +33,22 @@
 #   - gh pr merge (y mergear.sh de la Torre) si no se cumplen las condiciones de
 #     agentes/scripts/condiciones-merge.sh; siempre --admin, --auto, --merge, --rebase;
 #     gh api con DELETE o sobre /merge; gh secret, gh variable, gh repo delete
-#   - equipo (carpeta con el marcador .equipo-mausbot): push a main, --no-verify,
-#     tocar core.hooksPath, cualquier comando supabase, git worktree remove, y
-#     Edit/Write fuera de la frontera (agentes/scripts/verificar-frontera.sh) o
+#   - solo bots (contexto de bot = FRENO_MODO_EQUIPO=1, o carpeta con el marcador
+#     .equipo-mausbot, o carpeta cuyo nombre termina en -torre o -linea-N; una
+#     sesión de Felipe en un worktree o en ~/Developer/<repo> no calza): push a main,
+#     --no-verify, tocar core.hooksPath, cualquier comando supabase, git worktree
+#     remove, y Edit/Write fuera de la frontera (agentes/scripts/verificar-frontera.sh,
+#     con el perfil web o móvil de la rama de la carpeta que contiene el archivo) o
 #     fuera del repo (salvo temporales y ~/.openmausbot)
+#   - solo bots, EAS y Expo: eas/eas-cli solo --version, -v, --help, -h, whoami, config
+#     y <build|update|channel|branch>:list|view (o "build list"); todo lo demás
+#     (build, submit, update, credentials, secret, env, login, workflow, device…) se
+#     bloquea, también vía npx/bunx/pnpm dlx/npm exec y con @versión (eas-cli@16.0.0).
+#     expo install (salvo --check sin --fix), expo prebuild y expo run:ios|android
+#   - solo bots, @expo/agent-cli (también vía npx/bunx/bun x/pnpm dlx/npm exec): pasan
+#     status, start, dev:stop, dev (sin --dev-client ni --eas), --version, --help;
+#     todo lo demás (prebuild, run, install, upgrade, desconocidos) se bloquea
+#   - un descriptor pegado a una redirección (2>&1, 2>/dev/null) no cuenta como argumento
 #
 # Límites conocidos (frena errores y automatismos, no a quien lo esquiva a
 # propósito): no abre scripts corridos por ruta (salvo reconocer mergear.sh);
@@ -86,7 +98,14 @@ def raiz_de(cwd):
 
 RAIZ = os.environ.get("CLAUDE_PROJECT_DIR") or raiz_de(CWD0) or CWD0
 RAIZ = os.path.realpath(RAIZ)
-EQUIPO = os.environ.get("FRENO_MODO_EQUIPO") == "1" or os.path.exists(os.path.join(RAIZ, ".equipo-mausbot"))
+NOMBRE_BOT = re.compile(r"(-torre|-linea-[0-9]+)$")
+def carpeta_de_bot(d):
+    """Carpeta de bots: marcador .equipo-mausbot, o nombre que termina en -torre / -linea-N."""
+    return os.path.exists(os.path.join(d, ".equipo-mausbot")) or bool(NOMBRE_BOT.search(os.path.basename(d.rstrip("/"))))
+def es_contexto_bot(raiz):
+    """Contexto de bot (modo equipo): FRENO_MODO_EQUIPO=1, o la carpeta es de bots (marcador o nombre)."""
+    return os.environ.get("FRENO_MODO_EQUIPO") == "1" or carpeta_de_bot(raiz)
+EQUIPO = es_contexto_bot(RAIZ)
 SCRIPTS = os.path.join(RAIZ, "agentes", "scripts")
 
 EJEMPLOS = {".env.example", ".env.local.example"}
@@ -125,10 +144,10 @@ def absoluta(ruta, cwd):
 
 # ---------------------------------------------------------------- herramientas no-Bash
 def raiz_equipo(ruta):
-    """La carpeta del equipo (con el marcador .equipo-mausbot) que contiene <ruta>, o None."""
+    """La carpeta del equipo (marcador .equipo-mausbot o nombre -torre / -linea-N) que contiene <ruta>, o None."""
     d = ruta if os.path.isdir(ruta) else os.path.dirname(ruta)
     while d and d != "/":
-        if os.path.exists(os.path.join(d, ".equipo-mausbot")):
+        if carpeta_de_bot(d):
             return d
         d = os.path.dirname(d)
     return None
@@ -149,7 +168,7 @@ def revisar_archivo(ruta, escribe):
         vf = os.path.join(SCRIPTS, "verificar-frontera.sh")
         if not os.path.isfile(vf):
             bloquear("no encuentro agentes/scripts/verificar-frontera.sh para revisar la frontera; bloqueo (falla cerrado).")
-        r = subprocess.run(["bash", vf, "--ruta", rel], capture_output=True, text=True)
+        r = subprocess.run(["bash", vf, "--repo", raiz, "--ruta", rel], capture_output=True, text=True)
         if r.returncode != 0:
             bloquear("'%s' está fuera de la frontera del equipo: %s" % (rel, (r.stdout or r.stderr).strip()),
                      "si la historia lo necesita, el Productor lo pide a la sesión integradora (Felipe).")
@@ -211,7 +230,13 @@ def quitar_heredocs(cmd):
         i += 1
     return "\n".join(salida)
 
+FD_REDIR = re.compile(r"(^|[\s;&|(])\d+(?=[<>])")
+def quitar_fd_redir(cmd):
+    """2>&1, 2>/dev/null: el dígito pegado a < o > es un descriptor, no un argumento."""
+    return FD_REDIR.sub(r"\1", cmd)
+
 def tokens(cmd):
+    cmd = quitar_fd_redir(cmd)
     lex = shlex.shlex(cmd.replace("\n", " ; "), posix=True, punctuation_chars=";&|<>()")
     lex.whitespace_split = True
     lex.commenters = ""
@@ -403,6 +428,48 @@ def regla_vercel(args):
     if pos[0] not in VERCEL_OK:
         bloquear("'vercel %s' no está permitido: solo ls, inspect, logs, whoami." % pos[0])
 
+EAS_LECTURA = {"build", "update", "channel", "branch"}
+def regla_eas(args):
+    ALT = "EAS lo corre Felipe o la sesión integradora (docs/movil/02 §5)."
+    pos = [a for a in args if not a.startswith("-")]
+    if not pos:
+        if any(a in ("--version", "-v", "--help", "-h") for a in args): return
+        bloquear("'eas' sin subcomando de solo lectura no está permitido a un bot.", ALT)
+    sub = pos[0]
+    if sub in ("whoami", "config"): return
+    m = re.match(r"^([a-z]+):(list|view)$", sub)
+    if m and m.group(1) in EAS_LECTURA: return
+    if sub in EAS_LECTURA:
+        k = args.index(sub)
+        if k + 1 < len(args) and args[k + 1] in ("list", "view"): return
+    bloquear("'eas %s' publica, firma o cambia cuentas (builds, envíos, credenciales, secretos): un bot no lo corre." % sub, ALT)
+
+def regla_agent_cli(args):
+    ALT = "lo corre Felipe o la sesión integradora (docs/movil/02 §5)."
+    pos = [a for a in args if not a.startswith("-")]
+    if not pos:
+        if any(a in ("--version", "--help", "-h") for a in args): return
+        bloquear("'@expo/agent-cli' sin subcomando conocido: no lo dejo pasar.", ALT)
+    sub = pos[0]
+    if sub in ("status", "start", "dev:stop"): return
+    if sub == "dev":
+        if any(a in ("--dev-client", "--eas") or a.startswith("--dev-client=") or a.startswith("--eas=") for a in args):
+            bloquear("'agent-cli dev' con --dev-client o --eas compila o usa EAS: un bot no lo corre.", ALT)
+        return
+    if sub == "install" and "--check" in args and not any(a == "--fix" or a.startswith("--fix=") for a in args): return
+    bloquear("'@expo/agent-cli %s' no está permitido a un bot (solo status, start, dev, dev:stop)." % sub, ALT)
+
+def regla_expo(args):
+    pos = [a for a in args if not a.startswith("-")]
+    sub = pos[0] if pos else ""
+    if sub in ("install", "add", "i"):
+        if "--check" in args and not any(a == "--fix" or a.startswith("--fix=") for a in args): return
+        bloquear("'expo install' cambia dependencias del proyecto: un bot no lo corre.",
+                 "usa 'npx expo install --check' para verificar; las dependencias las declara el Productor en el hilo y las instala Felipe.")
+    if sub in ("prebuild", "run") or sub.startswith("run:"):
+        bloquear("'expo %s' genera o compila el proyecto nativo: un bot no lo corre." % sub,
+                 "EAS y el código nativo los corre Felipe o la sesión integradora (docs/movil/02 §5).")
+
 SUPA_MALOS = {"push", "link", "unlink", "repair", "up", "execute", "remote", "--linked", "--db-url", "deploy",
               "secrets", "projects", "branches", "query", "squash", "dump"}
 def regla_supabase(args):
@@ -416,7 +483,7 @@ def regla_supabase(args):
 
 def declaradas(cwd):
     rama = rama_actual(cwd) or ""
-    m = re.match(r"^equipo/([a-z][a-z0-9]*-\d+)", rama)
+    m = re.match(r"^equipo/(mob-e\d+-h\d+|[a-z][a-z0-9]*-\d+)", rama)
     if not m: return None, set()
     raiz = raiz_de(cwd) or RAIZ
     f = os.path.join(raiz, "docs", "superpowers", "hilos", m.group(1) + ".md")
@@ -505,7 +572,16 @@ def revisar_segmento(seg, cwd, prof):
         if es_secreto(r):
             bloquear("redirigir hacia o desde '%s' (secretos) está prohibido." % r)
     if not args: return cwd
-    cmd = os.path.basename(args[0]); resto = args[1:]
+    a0 = args[0]
+    if a0.startswith("@") and a0.count("/") == 1:
+        cmd = nombre_paquete(a0)  # @expo/cli@0.20.0 -> @expo/cli
+    else:
+        if "/" not in a0:
+            a0 = a0.split("@")[0]  # eas-cli@16.0.0 -> eas-cli
+        cmd = os.path.basename(a0)
+    if cmd in ("@expo/cli", "expo-cli"):
+        cmd = "expo"
+    resto = args[1:]
 
     # secretos
     if cmd not in LECTURA_INOCUA and any(es_secreto(a.split("=", 1)[-1]) for a in resto):
@@ -554,6 +630,11 @@ def revisar_segmento(seg, cwd, prof):
         while k < len(resto) and resto[k].startswith("-"): k += 1
         if k < len(resto): revisar_segmento(resto[k:], cwd, prof + 1)
         return cwd
+    if cmd == "bun" and resto[:1] == ["x"]:
+        k = 1
+        while k < len(resto) and resto[k].startswith("-"): k += 1
+        if k < len(resto): revisar_segmento(resto[k:], cwd, prof + 1)
+        return cwd
     if cmd in ("pnpm", "yarn") and resto[:1] == ["dlx"]:
         revisar_segmento(resto[1:], cwd, prof + 1); return cwd
     if cmd == "npm" and resto[:1] == ["exec"]:
@@ -565,6 +646,9 @@ def revisar_segmento(seg, cwd, prof):
     elif cmd == "gh": regla_gh(resto)
     elif cmd == "vercel": regla_vercel(resto)
     elif cmd == "supabase": regla_supabase(resto)
+    elif cmd in ("eas", "eas-cli") and EQUIPO: regla_eas(resto)
+    elif cmd == "expo" and EQUIPO: regla_expo(resto)
+    elif cmd == "@expo/agent-cli" and EQUIPO: regla_agent_cli(resto)
     elif cmd in ("psql", "pg_dump", "pg_restore", "pg_dumpall"):
         bloquear("'%s' toca una base Postgres directamente: prohibido desde una sesión." % cmd)
     elif cmd in ("npm", "pnpm", "yarn", "bun"): regla_paquetes(cmd, resto, cwd)

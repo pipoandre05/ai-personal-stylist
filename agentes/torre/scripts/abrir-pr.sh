@@ -6,7 +6,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/_comun.sh"
 L="${ARGS[0]:-1}"; D=$(linea_dir "$L"); RAMA=$(rama_de_linea "$L")
 case "$RAMA" in equipo/*) ;; *) no_hecho "la línea $L no tiene una rama del equipo";; esac
 en_pausa
-ID=$(printf '%s' "${RAMA#equipo/}" | sed -n 's/^\([a-z][a-z0-9]*-[0-9][0-9]*\).*/\1/p')
+ID=$(printf '%s' "${RAMA#equipo/}" | grep -oE '^(mob-e[0-9]+-h[0-9]+|[a-z][a-z0-9]*-[0-9]+)' | head -n 1)
 HILO="$D/docs/superpowers/hilos/$ID.md"
 [ -f "$HILO" ] || no_hecho "no existe el hilo $HILO"
 existente=$(gh pr list -R "$REPO" --head "$RAMA" --state open --json number --jq '.[0].number' 2>/dev/null)

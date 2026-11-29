@@ -167,4 +167,4 @@ probar avisos reales en un iPhone.
 5. La app lee `EXPO_PUBLIC_API_URL` según la variante y llega a la API con `AI_MODE=mock`.
 6. `eas build --profile preview` produce un binario instalable por enlace o QR.
 7. En contexto de bot, el freno bloquea `eas build|submit|update|credentials` y `npx expo install`, y en la sesión
-   integradora los deja pasar. `test-freno.sh` prueba los dos lados.
+   integradora los deja pasar. `test-freno.sh` prueba los dos lados. **Hecho en A5** (2026-11-29).

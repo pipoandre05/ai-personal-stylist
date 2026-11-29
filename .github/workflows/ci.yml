@@ -56,3 +56,5 @@ jobs:
       - run: bash agentes/propuesta-settings/hooks/test-freno.sh
       - run: bash agentes/scripts/test-verificar-frontera.sh
       - run: bash agentes/scripts/test-condiciones-merge.sh
+      - run: bash agentes/torre/scripts/test-crear-rama.sh
+      - run: bash agentes/scripts/test-exportar-equipo.sh

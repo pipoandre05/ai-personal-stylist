@@ -1,6 +1,6 @@
 # Equipo de bots de Estilo — guía operativa
 
-Seis bots en OpenMausBot construyen la **interfaz** de ai-personal-stylist contra el asesor simulado, sin
+Siete bots en OpenMausBot construyen la **interfaz** (web y app nativa, dos líneas) de ai-personal-stylist contra el asesor simulado, sin
 aprobación tuya por historia. Diseño completo, evidencia y riesgos: `docs/superpowers/plans/2026-11-14-equipo-mausbot.md`.
 
 | Bot | Carpeta | Hace |
@@ -8,6 +8,7 @@ aprobación tuya por historia. Diseño completo, evidencia y riesgos: `docs/supe
 | Productor Estilo | `…/ai-personal-stylist-torre` | elige y abre historias, arma las conversaciones, decide, te escala solo dudas funcionales |
 | Diseño Estilo | `…/ai-personal-stylist-linea-1` | maqueta (validada por Opus) y revisión visual |
 | Constructor Estilo | `…/ai-personal-stylist-linea-1` | construye y conversa con Revisor, QA y Diseño hasta que aprueban |
+| Constructor Móvil Estilo | `…/ai-personal-stylist-linea-2` | construye la app nativa (`mobile/`, ramas `equipo/mob-*`) y conversa con Revisor, QA y Diseño |
 | Revisor Estilo | `…/ai-personal-stylist-linea-1` | revisa la rama y firma VEREDICTO sobre un sha |
 | QA Estilo | `…/ai-personal-stylist-linea-1` | humo a 390 px contra el asesor simulado y firma VEREDICTO |
 | DevOps Estilo | `…/ai-personal-stylist-torre` | rama, PR, merge por condiciones, vigila `main`, revierte |
@@ -43,15 +44,16 @@ Solo al **Productor Estilo** (su conversación o la sala "Estilo — taller"). E
 
 Nada corre con el Mac dormido. Si `main` queda roja y el revert automático no basta, te llega directo.
 
-## 4. Cómo se agrega una segunda línea
+## 4. La segunda línea (app nativa, ya definida)
 
-Cuando la línea 1 lleve dos historias mergeadas sin incidentes (plan §3.2 de agente-primero):
+La línea 2 es la app nativa: ids `mob-e<n>-h<nn>`, ramas `equipo/mob-*`, bot Constructor Móvil. Pasos, en tu sesión integradora:
 
-1. Sesión integradora: `git -C …/ai-personal-stylist-torre worktree add --detach ../ai-personal-stylist-linea-2 origin/main`, marcador `.equipo-mausbot`, skills y `web/.env.local` como en `preparar-carpetas.sh` (agregarle un parámetro de línea), `npm ci`.
-2. Ajustar los scripts de la Torre que hoy fijan la línea 1 (`crear-rama.sh` usa `L=1`) para recibir la línea, y la regla de §2 de `agentes/torre/references/reglas.md` para dos ramas a la vez (historias con archivos disjuntos; merge en el orden de sus dependencias; la segunda se actualiza desde `main` antes de su humo).
-3. En la app: importar solo el miembro `constructor` (o duplicar el bot) como "Constructor 2 Estilo", carpeta `…-linea-2`, mismo modelo y aprobación; agregarlo a la sala.
-4. Revisor, QA y Diseño atienden las dos líneas: reciben la carpeta en cada encargo (hoy su carpeta fija es la línea 1; con dos líneas conviene pasarlos a la Torre y trabajar con `git -C`).
-5. El Productor reparte: una historia por línea, nunca dos que toquen los mismos archivos.
+1. `bash agentes/scripts/preparar-carpetas.sh --linea 2`: crea `…/ai-personal-stylist-linea-2` (worktree de la Torre), marcador `.equipo-mausbot`, hooks, `web/.env.local` mínimo (solo `NEXT_PUBLIC_*` y `AI_MODE=mock`), `npm ci` y las skills de Expo y Callstack en `.claude/skills/`. Antes, `--ensayo --sin-npm --linea 2` muestra lo que haría. Las skills `expo-web-to-native`, `expo-dev-client` y `expo-upgrade` son solo tuyas: nunca llegan a un bot.
+2. Importa el equipo (`ai-personal-stylist.mausteam.json`, 7 miembros) y configura **Constructor Móvil Estilo** con `agentes/configuracion-bots.json`: carpeta `…-linea-2`, Sonnet 5.5, esfuerzo high, aprobación full, sin MCP; súmalo a la sala. Revisor, QA y Diseño no se duplican: atienden las dos líneas y reciben la carpeta en cada encargo.
+3. Compila el development build fuera de `~/Documents` (iCloud impide compilar iOS): en `~/Developer/ai-personal-stylist`, con `eas`/`expo run` (los bots lo tienen frenado). QA lo instala en el simulador con `xcrun simctl install booted <ruta>` (receta 4b de `estilo-equipo`).
+4. Abre la historia: `/torre rama mob-e1-h01 <slug> "<título>" --linea 2` (DevOps). La línea 1 sigue libre para `ui-*` en paralelo (archivos disjuntos; merge en el orden de sus dependencias).
+5. CI: un PR que toca `mobile/` o `packages/` exige `verify-mobile` en verde; `web/` o `packages/`, `verify` (`condiciones-merge.sh`).
+6. Publicar en tiendas y OTA a producción son tuyos: ningún bot lo hace.
 
 ## 5. Qué hay en `agentes/`
 
@@ -64,9 +66,9 @@ Cuando la línea 1 lleve dos historias mergeadas sin incidentes (plan §3.2 de a
 | `scripts/verificar-frontera.sh` (+ test) | frontera de archivos del equipo |
 | `scripts/condiciones-merge.sh` (+ test) | las 7 condiciones objetivas de merge |
 | `scripts/hilo.sh` | el hilo de conversación por historia, append-only, con tope de vueltas |
-| `scripts/preparar-carpetas.sh` | crea el clon de la Torre y la línea (tiene `--ensayo`) |
+| `scripts/preparar-carpetas.sh` | crea el clon de la Torre y la línea (`--linea <n>`, tiene `--ensayo`) |
 | `torre/` | skill `/torre` de DevOps, propuesta lista para copiar (la copia `preparar-carpetas.sh`) |
-| `skills/estilo-equipo/` | protocolo común: encargos, hilo, veredictos, humo, maqueta, escalamiento |
+| `skills/estilo-equipo/` | protocolo común: encargos, hilo, veredictos, humo (4a web, 4b móvil), maqueta, escalamiento |
 | `propuesta-settings/` | `settings.json` y `hooks/freno.sh` (+ test) para `.claude/`; `ci-frontera.yml` para la CI |
 
 Pruebas: `bash agentes/scripts/test-verificar-frontera.sh` · `bash agentes/scripts/test-condiciones-merge.sh` ·

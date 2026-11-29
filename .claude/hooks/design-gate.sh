@@ -7,10 +7,10 @@ fp=$(printf '%s' "$input" | jq -r '.tool_input.file_path // empty' 2>/dev/null)
 sid=$(printf '%s' "$input" | jq -r '.session_id // "nosession"' 2>/dev/null)
 [ -z "$fp" ] && exit 0
 
-# Solo UI pública: src/app y src/components, excluyendo admin y api
+# Solo UI pública: src/app, src/components y src/ui, excluyendo admin y api
 case "$fp" in
   */src/app/admin/*|*/src/app/api/*) exit 0 ;;
-  */src/app/*|*/src/components/*) ;;
+  */src/app/*|*/src/components/*|*/src/ui/*) ;;
   *) exit 0 ;;
 esac
 # Solo archivos con superficie visual
