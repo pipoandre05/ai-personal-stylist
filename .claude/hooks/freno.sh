@@ -483,7 +483,7 @@ def regla_supabase(args):
 
 def declaradas(cwd):
     rama = rama_actual(cwd) or ""
-    m = re.match(r"^equipo/([a-z][a-z0-9]*-\d+)", rama)
+    m = re.match(r"^equipo/(mob-e\d+-h\d+|[a-z][a-z0-9]*-\d+)", rama)
     if not m: return None, set()
     raiz = raiz_de(cwd) or RAIZ
     f = os.path.join(raiz, "docs", "superpowers", "hilos", m.group(1) + ".md")

@@ -40,5 +40,16 @@ corre mob-e1-h02 reg "Registro" mob-e1-h01 --linea 2 --ensayo
 TORRE_LINEAS_BASE="$T/inexistente" corre mob-e1-h01 login "Entrar" --ensayo
 { [ "$rc" = 3 ] && echo "$out" | grep -q 'es móvil'; } && ok || mal "la línea↔prefijo se valida antes de mirar carpetas (rc=$rc: $out)"
 
+corre mob-e1-h02 reg "Registro" --ensayo --linea 2
+{ [ "$rc" = 3 ] && echo "$out" | grep -q 'dependencia inválida'; } && ok || mal "una dependencia que empieza con '-' debe ser NO HECHO, no una corrida real (rc=$rc: $out)"
+
+# abrir-pr.sh: el id de una rama mob-e<n>-h<nn> se saca bien y encuentra su hilo
+mkdir -p "$T/bin"; printf '#!/usr/bin/env bash\nexit 0\n' > "$T/bin/gh"; chmod +x "$T/bin/gh"
+L2="$T/ai-personal-stylist-linea-2"
+git -C "$L2" switch -q -c equipo/mob-e1-h01-login 2>/dev/null
+mkdir -p "$L2/docs/superpowers/hilos"; printf '# Hilo mob-e1-h01 — Entrar\n' > "$L2/docs/superpowers/hilos/mob-e1-h01.md"
+out=$(PATH="$T/bin:$PATH" bash "$AQUI/abrir-pr.sh" 2 --ensayo 2>&1); rc=$?
+echo "$out" | grep -q 'no existe el hilo' && mal "abrir-pr.sh no halló el hilo de mob-e1-h01 (rc=$rc: $out)" || ok
+
 echo "crear-rama: $pasa pasan, $falla fallan"
 [ "$falla" -eq 0 ]

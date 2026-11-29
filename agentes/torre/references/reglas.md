@@ -9,8 +9,8 @@ ClickUp, `torre:aprobado`) se sacó a propósito.
 | Estado | Cómo se reconoce | Qué haces |
 |---|---|---|
 | `SIN_RAMA` | el Productor la eligió y no hay `equipo/<id>-*` | `crear-rama.sh` si la línea está libre |
-| `EN_DISEÑO` | rama con hilo y sin código en `web/` | nada; Diseño trabaja |
-| `CONSTRUYENDO` | commits en `web/`, sin VEREDICTO aprobado de ambos | nada; si te piden, `actualizar` |
+| `EN_DISEÑO` | rama con hilo y sin código en `web/` (línea 1) ni en `mobile/`/`packages/` (línea 2) | nada; Diseño trabaja |
+| `CONSTRUYENDO` | commits en `web/` (línea 1) o `mobile/`/`packages/` (línea 2), sin VEREDICTO aprobado de ambos | nada; si te piden, `actualizar` |
 | `EN_REVISION` | hay hallazgos abiertos en el hilo | nada; es la conversación Constructor ↔ Revisor/QA |
 | `LISTA` | Revisor y QA `aprobado` sobre el último código, rama empujada | `abrir-pr.sh` |
 | `CI_ROJA` | algún check rojo | encargas al Constructor (`rework`) con el log; tope 2 intentos, luego Productor |

@@ -13,6 +13,7 @@ while [ "$i" -lt "${#REST[@]}" ]; do
     i=$((i + 1)); L="${REST[$i]:-}"
     case "$L" in 1|2) ;; *) no_hecho "--linea pide 1 (web) o 2 (móvil), no '$L'";; esac
   else
+    case "${REST[$i]}" in -*) no_hecho "dependencia inválida '${REST[$i]}' (empieza con '-': ¿--ensayo va al final?)";; esac
     DEPS+=("${REST[$i]}")
   fi
   i=$((i + 1))

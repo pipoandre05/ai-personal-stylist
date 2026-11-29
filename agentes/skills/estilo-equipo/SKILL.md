@@ -71,7 +71,7 @@ bash agentes/scripts/hilo.sh estado <id>
 
 **4b (móvil, ramas `equipo/mob-*`)**
 
-1. Backend simulado desde la **línea 2** (la carpeta de la historia móvil; su `web/` es el de `main`, porque la frontera veda `web/` en `mob-*`): `cd web && npm run build && PORT=3210 npm start` (en segundo plano, `AI_MODE=mock`); el simulador llega a `localhost:3210`. La app usa `EXPO_PUBLIC_API_URL=http://localhost:3210`.
+1. Backend simulado desde la **línea 2** (la carpeta de la historia móvil; su `web/` es el de `main`, porque la frontera veda `web/` en `mob-*`): `cd web && npm run build && PORT=3210 npm start` (en segundo plano, `AI_MODE=mock`); el simulador llega a `localhost:3210`. Cuando la app lea la API (A9): `EXPO_PUBLIC_API_URL=http://localhost:3210 npx expo start`.
 2. Simulador iPhone (390 × 844 pt). **Los bots no compilan iOS** (las carpetas viven en `~/Documents`, iCloud): el development build lo compila la sesión integradora en `~/Developer/ai-personal-stylist` y entrega la ruta del `.app`. Instálalo: `xcrun simctl install booted <ruta del .app>`. Sin build entregado: `Bloqueado por dependencia`, no intentes compilar (`eas`, `expo run` y `expo prebuild` están frenados).
 3. Metro desde la línea 2 de la historia: `npx expo start` (en segundo plano) y abre el build en el simulador.
 4. Tocar y escribir con Maestro: `maestro test <flujo.yaml>`; si `maestro` no está instalado: `Bloqueado por dependencia`, no lo instales. Capturas: `xcrun simctl io booted screenshot <archivo>`.

@@ -203,6 +203,10 @@ pasa_t "$L" Write file_path "$L2/mobile/src/x.tsx"
 bloquea_t "$L" Write file_path "$L2/web/src/app/x.tsx"
 pasa_t "$L" Write file_path "$L2/docs/superpowers/hilos/mob-e1-h01.md"
 
+( cd "$L2" && mkdir -p docs/superpowers/hilos && printf '# Hilo mob-e1-h01\n\n- **Dependencias declaradas:** zustand\n' > docs/superpowers/hilos/mob-e1-h01.md )
+pasa_b "$L2" "npm install zustand"            # id mob-e<n>-h<nn> en la rama: lee sus dependencias declaradas
+bloquea_b "$L2" "npm install left-pad"
+
 # identidad con la copia viva del hook (si existe)
 VIVO="$AQUI/../../../.claude/hooks/freno.sh"
 if [ -f "$VIVO" ]; then

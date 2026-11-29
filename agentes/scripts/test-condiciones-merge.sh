@@ -126,7 +126,9 @@ espera_mob() { # espera_mob <codigo> <desc> [jq-mod] [texto-esperado-en-salida]
 espera_mob 0 "móvil: verify y verify-mobile en verde"
 espera_mob 1 "móvil: falta verify-mobile" '.statusCheckRollup=[{name:"verify",status:"COMPLETED",conclusion:"SUCCESS"}]' "verify-mobile"
 espera_mob 1 "móvil: verify-mobile en rojo" '.statusCheckRollup[1].conclusion="FAILURE"'
-espera_mob 1 "packages sin verify" '.statusCheckRollup=[{name:"verify-mobile",status:"COMPLETED",conclusion:"SUCCESS"}] | .files=[{path:"packages/tokens/src/a.ts"}]' "verify"
+espera_mob 1 "packages sin verify" '.statusCheckRollup=[{name:"verify-mobile",status:"COMPLETED",conclusion:"SUCCESS"}] | .files=[{path:"packages/tokens/src/a.ts"}]' "'verify'"
+espera_mob 0 "móvil: solo verify-mobile basta si no toca web/ ni packages/" '.statusCheckRollup=[{name:"verify-mobile",status:"COMPLETED",conclusion:"SUCCESS"}]'
+espera_mob 1 "packages con verify pero sin verify-mobile" '.statusCheckRollup=[{name:"verify",status:"COMPLETED",conclusion:"SUCCESS"}] | .files=[{path:"packages/tokens/src/a.ts"}]' "verify-mobile"
 # frontera: la rama móvil toca web/ → fuera de la frontera del perfil móvil
 mkdir -p web/src/app; echo m > web/src/app/page.tsx; git add -A; git commit -qm "toca web desde movil"
 SHAF=$(git rev-parse HEAD)
